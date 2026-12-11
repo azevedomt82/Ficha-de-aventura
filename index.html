@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ficha de Aventura</title>
+<meta name="description" content="Ficha de aventura digital para livros-jogo Fighting Fantasy / Aventuras Fantásticas: dados, atributos, combate, inventário, notas e mapa do percurso.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aventura"><meta name="theme-color" content="#4a0c18">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya:wght@400;600;700&family=Alegreya+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Ficha de Aventura — folha de aventura gótica: vinho #4a0c18, osso #efe6d8, sangue #c4142f.
+   Pirata One nos títulos, Alegreya no texto. Bandeja de dados no topo, um separador de cada vez. */
+:root{color-scheme:light dark;--bg:light-dark(#efe7da,#140a0d);--card:light-dark(#fbf7f0,#21121a);--ink:light-dark(#1d1215,#efe4d6);--mut:light-dark(#6d5a55,#a8948c);--red:light-dark(#a3122b,#e5546a);--line:light-dark(#d9ccba,#3b2731);--wine:#4a0c18;--bone:#efe6d8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Alegreya,Georgia,serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2{font-family:"Pirata One",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--red);color:#fff;border-color:transparent;font-weight:700}
+input,textarea,select{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--wine);color:var(--bone);padding:calc(14px + env(safe-area-inset-top)) 0 20px}
+.top h1{font-size:clamp(30px,7vw,44px)}
+.sub{display:flex;gap:8px;align-items:center;color:#d6bfb4;font-size:15px;margin:6px 0 14px;flex-wrap:wrap}
+.sub select{width:auto;min-height:38px;padding:4px 8px;background:#ffffff14;border-color:#ffffff30;color:var(--bone)}
+.sub select option{color:#1d1215}
+.tray{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;min-height:128px;padding:16px;border-radius:18px;background:radial-gradient(circle at 50% 30%,#6b1426,#2c0610);box-shadow:inset 0 4px 18px #0008}
+.die{width:84px;height:84px;border-radius:16px;background:linear-gradient(150deg,#fffaf1,#e2d6c3);box-shadow:0 6px 0 #b9a990,0 10px 16px #0007;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:12px;gap:4px;will-change:transform}
+.die.foe{background:linear-gradient(150deg,#3a2a2e,#1c1215);box-shadow:0 6px 0 #0d0709,0 10px 16px #0007}
+.die i{border-radius:50%}.die i.on{background:#1d1215;box-shadow:inset 0 2px 2px #0006}.die.foe i.on{background:#efe6d8}
+.die.small{width:60px;height:60px;padding:9px;border-radius:12px}
+.roll .die{animation:land .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes land{0%{transform:scale(1.12,.86)}100%{transform:none}}
+.res{text-align:center;min-height:2.6em;margin:12px 0 10px;font-size:18px}
+.res b{font-size:24px}.res .ok{color:#8fe3a4}.res .ko{color:#ff9aa8}
+.rolling{font-style:italic;color:#d6bfb4;letter-spacing:.04em}
+.btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.btns.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.top button{background:#ffffff14;border-color:#ffffff30;color:var(--bone)}
+.top button.pri{background:var(--bone);color:var(--wine)}
+.mod{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;font-size:15px;color:#d6bfb4;flex-wrap:wrap}
+.mod label{display:flex;gap:8px;align-items:center}
+.mod input{width:74px;background:#ffffff14;border-color:#ffffff30;color:var(--bone)}
+.top .shake[aria-pressed=true]{background:var(--bone);color:var(--wine)}
+@media(max-width:520px){.btns{grid-template-columns:1fr 1fr}.btns.tres{grid-template-columns:1fr 1fr 1fr}.die{width:70px;height:70px;padding:10px}}
+</style></head><body>
+
+<header class="top"><div class="wrap">
+  <h1 id="titulo">Ficha de Aventura</h1>
+  <div class="sub"><label for="livro">Livro</label><select id="livro"></select><span id="nomeTop"></span></div>
+  <div class="tray" id="tray" aria-live="polite"></div>
+  <div class="res" id="res">Toca num botão para lançar.</div>
+  <div class="btns" id="btns">
+    <button data-act="r1">1 dado</button><button data-act="r2">2 dados</button>
+    <button class="pri" data-act="sorte">Testar a Sorte</button><button data-act="fe" id="btnFe">Testar a Fé</button>
+  </div>
+  <div class="mod"><label id="feModL">Modificador da Fé <input id="feMod" type="number" value="0" inputmode="numeric"></label>
+    <button class="shake" data-act="shake" aria-pressed="false">📳 Abanar para lançar</button></div>
+</div></header>
+
+<style>
+.par{background:var(--card);border-bottom:1px solid var(--line);padding:12px 0}
+.par form{display:flex;gap:8px;align-items:center}
+.par label{font-family:"Pirata One";font-size:26px;color:var(--red)}
+.par #parIn{width:110px;font-size:20px;font-weight:700;text-align:center}
+.par .sai{margin-top:10px}.par .sai label{font-family:inherit;font-size:15px;color:var(--mut);flex:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-top:8px;align-items:center}.chips.all{flex-wrap:wrap}
+.chips button{flex:none;min-height:38px;font-size:15px;padding:0 10px;color:var(--mut)}
+.chips .ph{flex:none;font-size:14px;color:var(--mut)}
+.chips .mini{border-style:dashed;color:var(--red)}
+.chips .novo{border-color:var(--red);color:var(--red);font-weight:700}
+.chips .dead{text-decoration:line-through}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+.tabs button{flex:none;border:0;background:none;font-weight:600;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs .undo{margin-left:auto;border:1px solid var(--line)}
+</style>
+<section class="par"><div class="wrap">
+  <form id="parForm"><label for="parIn">§</label><input id="parIn" type="number" inputmode="numeric" min="1"><button class="pri">Ir</button><span id="parNow" style="color:var(--mut);font-size:15px"></span></form>
+  <form id="saiForm" class="sai"><label for="saiIn">Saídas deste §</label><input id="saiIn" inputmode="numeric" placeholder="ex.: 12, 54, 230"><button>✓</button></form>
+  <div class="chips" id="saiChips"></div>
+  <div class="chips" id="parH"></div>
+</div></section>
+<nav class="tabs"><div class="wrap" role="tablist">
+  <button data-tab="ficha">Personagem</button><button data-tab="combate">Combate</button><button data-tab="mochila">Mochila</button><button data-tab="mapa">Mapa</button><button data-tab="notas">Notas</button><button data-tab="diario">Diário</button>
+  <button class="undo" data-act="undo" title="Desfazer a última alteração">↶ Desfazer</button>
+</div></nav>
+
+<style>
+main{padding:20px 0 60px}.panel[hidden]{display:none}
+h2{font-size:30px;margin:6px 0 12px;color:var(--red)}
+h3{font-family:"Alegreya SC";font-size:19px;margin:18px 0 8px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.st .lb{font-family:"Alegreya SC";font-weight:700;font-size:18px}
+.st .v{font-family:"Alegreya SC";font-size:clamp(48px,12vw,64px);font-weight:700;line-height:1;text-align:center;margin:6px 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2 button{font-size:22px;font-weight:700}
+.st .ini{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;color:var(--mut)}
+.st .ini input{width:76px;text-align:center}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--red)}
+.dead{background:var(--red);color:#fff;border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:600}
+.field{display:grid;gap:6px;margin-bottom:14px;font-weight:600}
+.confirm{border:2px solid var(--red);border-radius:14px;padding:14px;margin-top:12px;background:var(--card)}
+.line{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.note{color:var(--mut);font-size:15px}
+</style>
+<main class="wrap">
+<section class="panel" id="p-ficha">
+  <label class="field">Nome da personagem<input id="nome" placeholder="Ex.: Viajante sem nome"></label>
+  <div id="dead"></div>
+  <div class="stats" id="stats"></div>
+  <p class="note" id="capNote"></p>
+  <div class="line"><button data-act="novaAsk">Nova personagem…</button></div>
+  <div id="novaBox"></div>
+  <h3>Cópia de segurança</h3>
+  <p class="note">Tudo fica guardado neste aparelho. Para passar para outro, exporta aqui e importa lá. Inclui a personagem, o mapa e as sugestões deste livro.</p>
+  <div class="line"><button data-act="exportar">Exportar</button><button data-act="importar">Importar…</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
+  <div id="impMsg" class="note"></div>
+</section>
+
+<style>
+.foes{display:grid;gap:10px;margin:12px 0}
+.foe{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.foe.on{border-color:var(--red)}.foe.out{opacity:.5}
+.foe .nm{font-weight:700}.foe .sm{font-size:15px;color:var(--mut)}
+.foe .ctl{display:flex;gap:6px}.foe .ctl button{padding:0 12px;font-weight:700}
+.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+.add label{font-size:14px;color:var(--mut);display:grid;gap:4px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.vs .big{font-family:"Alegreya SC";font-size:42px;font-weight:700;line-height:1}
+.vs .who{font-size:15px;color:var(--mut)}
+.fight{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.last{min-height:1.5em;text-align:center;font-weight:600;margin:10px 0}
+@media(max-width:520px){.add{grid-template-columns:1fr 1fr}.add .nmf{grid-column:1/-1}.add button{grid-column:1/-1}}
+</style>
+<section class="panel" id="p-combate" hidden>
+  <h2>Combate</h2>
+  <form class="add" id="addFoe">
+    <label class="nmf">Criatura<input id="fN" placeholder="Ex.: Lobo" required></label>
+    <label>Perícia<input id="fH" type="number" inputmode="numeric" required></label>
+    <label>Força<input id="fE" type="number" inputmode="numeric" required></label>
+    <button class="pri">Adicionar</button>
+  </form>
+  <div class="vs" id="vs"></div>
+  <div class="fight">
+    <button class="pri" data-act="assalto">Assalto</button>
+    <button data-act="sorteCb">Usar a Sorte</button>
+    <button data-act="fugir">Fugir (−2)</button>
+  </div>
+  <div class="last" id="last"></div>
+  <div class="foes" id="foes"></div>
+  <p class="note">Cada assalto: 2 dados + Perícia de cada lado; quem tiver mais fere o outro em 2 de Força. Depois de um assalto com ferimento podes usar a Sorte uma vez: se feriste e tiveres sorte, tira mais 2 (azar: só 1); se fores ferido e tiveres sorte, só perdes 1 (azar: perdes 3).</p>
+</section>
+
+<style>
+.counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.cnt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px}
+.cnt .lb{font-family:"Alegreya SC";font-weight:700}
+.cnt .v{font-family:"Alegreya SC";font-size:44px;font-weight:700;line-height:1;text-align:center}
+.lst{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.lst h3{margin:0 0 6px}
+.lst ul{list-style:none;margin:0 0 8px;padding:0}
+.lst li{display:flex;align-items:center;gap:8px;border-bottom:1px dashed var(--line);padding:2px 0}
+.lst li span{flex:1}.lst li button{border:0;background:none;color:var(--red);font-size:22px;padding:0 10px}
+.lst .empty{color:var(--mut);font-size:15px;padding:4px 0}
+.lst form{display:flex;gap:8px}.lst form button{flex:none}
+@media(max-width:420px){.counts{grid-template-columns:1fr}}
+</style>
+<section class="panel" id="p-mochila" hidden>
+  <h2>Mochila</h2>
+  <div class="counts" id="counts"></div>
+  <p class="note">Ao escrever, aparecem sugestões com tudo o que já puseste antes neste livro, mesmo em personagens anteriores.</p>
+  <div id="lists"></div>
+</section>
+
+<style>
+.ed{background:var(--card);border:2px solid var(--red);border-radius:16px;padding:14px;margin-bottom:16px;display:grid;gap:10px}
+.ed .marks{display:flex;gap:6px;flex-wrap:wrap}.ed .marks button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.todo{display:flex;flex-wrap:wrap;gap:6px}
+.todo button{min-height:38px;font-size:15px}
+.tree{list-style:none;margin:0;padding:0}
+.tree ul{list-style:none;margin:0;padding-left:18px;border-left:2px solid var(--line);margin-left:10px}
+.tree li{margin:4px 0}
+.nd{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:9px;font-size:16px}
+.nd.cur{background:var(--red);color:#fff;border-color:transparent}
+.nd.ref{opacity:.6;font-style:italic}.nd.un{border-style:dashed;color:var(--red)}
+.nd small{color:inherit;opacity:.75}
+.stats2{display:flex;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:15px;margin-bottom:6px}
+</style>
+<section class="panel" id="p-mapa" hidden>
+  <h2>Mapa do percurso</h2>
+  <p class="note">Cada vez que usas "Ir", a ligação fica registada. Escreve as "Saídas deste §" para saberes que caminhos ficaram por explorar. O mapa é do livro, não da personagem: mantém-se entre partidas.</p>
+  <div class="stats2" id="mapStats"></div>
+  <div id="ed"></div>
+  <h3>Por explorar</h3>
+  <div class="todo" id="todo"></div>
+  <h3>Árvore</h3>
+  <ul class="tree" id="tree"></ul>
+  <div class="line"><button data-act="mapaAsk">Apagar mapa…</button></div>
+  <div id="mapaBox"></div>
+</section>
+
+<style>
+textarea{min-height:46vh;resize:vertical;line-height:1.5}
+.log{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.log li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px}
+.log small{color:var(--red);font-weight:700;margin-right:6px}
+</style>
+<section class="panel" id="p-notas" hidden>
+  <h2>Notas</h2>
+  <p class="note">Pistas, palavras-chave, números a lembrar… Guarda-se sozinho.</p>
+  <textarea id="notas" placeholder="Escreve aqui…"></textarea>
+</section>
+<section class="panel" id="p-diario" hidden>
+  <h2>Diário</h2>
+  <p class="note">Registo automático dos lançamentos, combates e alterações, do mais recente para o mais antigo.</p>
+  <ul class="log" id="log"></ul>
+</section>
+</main>
+
+<script>
+{
+/* Livros: para acrescentar outro, junta uma entrada aqui.
+   at: atributos [número de dados, soma]; cap: atributos que não passam do inicial. */
+const BOOKS={
+  'maldicao-vampiro':{t:'A Maldição do Vampiro',at:{hab:[1,6],ene:[2,12],sor:[1,6],fe:[1,3]},prov:10,equip:['Espada','Armadura de couro','Escudo','Mochila','Lanterna']},
+  'generico':{t:'Outro livro da colecção',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:10,equip:['Espada','Armadura de couro','Lanterna']}
+};
+const NOME={hab:'Perícia',ene:'Força',sor:'Sorte',fe:'Fé'}, CAP={hab:1,ene:1,sor:1,fe:0};
+const LISTS=[['equip','Equipamento','Ex.: corda'],['tesouro','Tesouro e objectos mágicos','Ex.: anel de prata'],['feit','Feitiços','Ex.: feitiço de luz'],['aflic','Aflições','Ex.: maldição']];
+const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const MARK={'':'',morte:'☠',estrela:'⭐',duvida:'❓'};
+const $=s=>document.querySelector(s);
+const d6=()=>1+Math.floor(Math.random()*6);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=(k,def)=>{try{const v=localStorage.getItem(k);return v==null?def:JSON.parse(v)}catch(e){return def}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+let BK=get('fa-livro','maldicao-vampiro');if(!BOOKS[BK])BK='maldicao-vampiro';
+let S,M,SUG;const H=[];let parAll=false,sel=null;
+const kS=()=>'fa-ficha-'+BK,kM=()=>'fa-mapa-'+BK,kG=()=>'fa-sug-'+BK;
+const STATS=()=>Object.keys(BOOKS[BK].at);
+const addLog=t=>{S.log.unshift({p:S.par,t});if(S.log.length>300)S.log.length=300};
+const intro=()=>addLog('Nova personagem — '+STATS().map(k=>`${NOME[k]} ${S[k][0]}`).join(', ')+'.');
+function novo(nome=''){const b=BOOKS[BK],s={nome,prov:b.prov,ouro:0,equip:[...b.equip],tesouro:[],feit:[],aflic:[],notas:'',par:1,parH:[],log:[],inim:[],alvo:0,ult:null};
+  for(const k in b.at){const[n,a]=b.at[k];let v=a;for(let i=0;i<n;i++)v+=d6();s[k]=[v,v]}return s}
+function carrega(){S=get(kS(),null);if(!S||!S.hab){S=novo();intro()}for(const k of STATS())if(!S[k])S[k]=[0,0];
+  M=get(kM(),null)||{n:{},e:[]};SUG=get(kG(),{});H.length=0;sel=null;parAll=false;
+  for(const[k]of LISTS)(S[k]||[]).forEach(v=>{if(!(SUG[k]||[]).includes(v))lembra(k,v)})}
+const save=()=>{put(kS(),S);put(kM(),M);put('fa-livro',BK)};
+const lembra=(k,v)=>{SUG[k]=[v,...(SUG[k]||[]).filter(x=>x.toLowerCase()!==v.toLowerCase())].slice(0,200);put(kG(),SUG)};
+const setSt=(k,v)=>{S[k][1]=Math.max(0,CAP[k]?Math.min(v,S[k][0]):v)};
+// mapa
+const nd=p=>M.n[p]||(M.n[p]={nm:'',m:'',s:[],v:0});
+const temE=(a,b)=>M.e.includes(a+'>'+b);
+const liga=(a,b)=>{nd(a).v=1;nd(b).v=1;if(!temE(a,b))M.e.push(a+'>'+b);if(!nd(a).s.includes(b))nd(a).s.push(b)};
+const act=fn=>{H.push(JSON.stringify({S,M}));if(H.length>40)H.shift();const vivo=S.ene[1]>0;fn();
+  if(vivo&&S.ene[1]<=0){nd(S.par).m='morte';nd(S.par).v=1;addLog(`Morreu no § ${S.par}.`)}save();render()};
+
+// dados
+const face=(n,foe,sm)=>`<div class="die${foe?' foe':''}${sm?' small':''}" role="img" aria-label="${n}">`+[...Array(9)].map((_,i)=>`<i class="${PIP[n].includes(i)?'on':''}"></i>`).join('')+'</div>';
+const tray=$('#tray'),res=$('#res');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let busy=false,rollT=null,lastMode='r2';
+const draw=(m,f)=>{const sm=m.length+f.length>2;tray.innerHTML=m.map(n=>face(n,0,sm)).join('')+f.map(n=>face(n,1,sm)).join('')};
+const pips=(el,n)=>{el.setAttribute('aria-label',n);el.querySelectorAll('i').forEach((p,i)=>p.className=PIP[n].includes(i)?'on':'')};
+const show=(mine,foes,html,done)=>{cancelAnimationFrame(rollT);const all=[...mine,...foes];
+  const fim=els=>{els.forEach((el,i)=>{pips(el,all[i]);el.style.transform=''});res.innerHTML=html;tray.classList.remove('roll');void tray.offsetWidth;tray.classList.add('roll');busy=false;
+    if(all.length)try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}if(done)done()};
+  draw(mine.map(d6),foes.map(d6));const els=[...tray.children];
+  if(!all.length||RM){busy=false;return fim(els)}
+  busy=true;res.innerHTML='<span class="rolling">A rolar…</span>';tray.classList.remove('roll');
+  const D=1600,t0=performance.now();let swap=0;
+  const P=els.map(()=>({spin:(Math.random()<.5?-1:1)*(540+Math.random()*360),hop:22+Math.random()*14,ph:Math.random()*.6}));
+  const frame=now=>{const t=Math.min(1,(now-t0)/D),e=1-Math.pow(1-t,3);
+    els.forEach((el,i)=>{const p=P[i],y=-Math.abs(Math.sin((t+p.ph)*Math.PI*3.5))*p.hop*(1-e);el.style.transform=`translateY(${y.toFixed(1)}px) rotate(${(p.spin*(1-e)).toFixed(1)}deg)`});
+    if(now-swap>45+260*t*t){swap=now;els.forEach(el=>pips(el,d6()))}
+    if(t<1)rollT=requestAnimationFrame(frame);else fim(els)};
+  rollT=requestAnimationFrame(frame)};
+draw([6,6],[]);
+const testeSorte=()=>{const a=d6(),b=d6(),t=a+b;return{a,b,t,ok:t<=S.sor[1]}};
+function lanca(mode){if(busy)return;lastMode=mode;
+  if(mode==='r1'){const n=d6();show([n],[],`<b>${n}</b>`,()=>act(()=>addLog('Lançou 1 dado: '+n)))}
+  else if(mode==='r2'){const x=d6(),y=d6();show([x,y],[],`${x} + ${y} = <b>${x+y}</b>`,()=>act(()=>addLog(`Lançou 2 dados: ${x}+${y} = ${x+y}`)))}
+  else if(mode==='sorte'){if(S.sor[1]<=0){res.textContent='Não tens Sorte para testar.';return}const r=testeSorte(),sv=S.sor[1];
+    show([r.a,r.b],[],`${r.t} contra Sorte ${sv}: <b class="${r.ok?'ok':'ko'}">${r.ok?'Com sorte!':'Sem sorte…'}</b> (Sorte −1)`,()=>act(()=>{addLog(`Testou a Sorte: ${r.t} contra ${sv} — ${r.ok?'com sorte':'sem sorte'}.`);setSt('sor',S.sor[1]-1)}))}
+  else if(mode==='fe'&&S.fe){const m=parseInt($('#feMod').value)||0,n=d6(),t=n+m,ok=t<=S.fe[1];
+    show([n],[],`${n}${m?(m>0?' + ':' − ')+Math.abs(m):''} = <b>${t}</b> contra Fé ${S.fe[1]}: <b class="${ok?'ok':'ko'}">${ok?'Resistes!':'Falhaste…'}</b>`,()=>act(()=>addLog(`Teste de Fé: ${t} contra Fé ${S.fe[1]} — ${ok?'sucesso':'falhou'}.`)))}}
+
+// abanar
+let shakeOn=get('fa-abanar',false),lastShake=0;
+const onMotion=e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;const m=Math.hypot(g.x,g.y,g.z),t=Date.now();
+  if(Math.abs(m-9.81)>13&&t-lastShake>1800&&!busy){lastShake=t;lanca(lastMode)}};
+const shakeBtn=()=>{const b=document.querySelector('[data-act=shake]');b.setAttribute('aria-pressed',shakeOn);b.textContent=shakeOn?'📳 Abanar: ligado':'📳 Abanar para lançar'};
+async function setShake(on){
+  if(on&&!('DeviceMotionEvent' in window)){res.textContent='Este aparelho não tem sensor de movimento.';on=false}
+  if(on&&typeof DeviceMotionEvent.requestPermission==='function'){try{on=(await DeviceMotionEvent.requestPermission())==='granted'}catch(e){on=false}if(!on)res.textContent='Sem autorização para usar o sensor.'}
+  shakeOn=on;removeEventListener('devicemotion',onMotion);if(on){addEventListener('devicemotion',onMotion);res.textContent='Abana o telemóvel para repetir o último lançamento.'}
+  put('fa-abanar',on);shakeBtn()}
+if(shakeOn&&'DeviceMotionEvent' in window&&typeof DeviceMotionEvent.requestPermission!=='function')addEventListener('devicemotion',onMotion);else if(shakeOn&&typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')shakeOn=false;
+
+// desenho
+const chip=(p,extra='')=>{const n=M.n[p];return`<button class="${extra}${n&&n.m==='morte'?' dead':''}" data-act="ir" data-p="${p}">§ ${p}${n&&n.m?' '+MARK[n.m]:''}${n&&n.nm?' · '+esc(n.nm):''}</button>`};
+function render(){
+  const b=BOOKS[BK],temFe=!!b.at.fe;
+  $('#titulo').textContent=b.t;$('#nomeTop').textContent=S.nome?'· '+S.nome:'';
+  $('#livro').innerHTML=Object.entries(BOOKS).map(([id,x])=>`<option value="${id}"${id===BK?' selected':''}>${esc(x.t)}</option>`).join('');
+  $('#btnFe').hidden=!temFe;$('#feModL').style.visibility=temFe?'':'hidden';$('#btns').classList.toggle('tres',!temFe);
+  const nm=$('#nome');if(document.activeElement!==nm)nm.value=S.nome;
+  $('#stats').innerHTML=STATS().map(k=>{const[i,c]=S[k];return`<div class="st"><div class="lb">${NOME[k]}</div><div class="v">${c}</div>
+    <div class="bar"><i style="width:${Math.min(100,i?c/i*100:0)}%"></i></div>
+    <div class="row2" style="margin-top:10px"><button data-act="st" data-k="${k}" data-d="-1" aria-label="Menos ${NOME[k]}">−</button><button data-act="st" data-k="${k}" data-d="1" aria-label="Mais ${NOME[k]}">+</button></div>
+    <label class="ini">Inicial <input type="number" inputmode="numeric" data-ini="${k}" value="${i}"></label></div>`}).join('');
+  $('#capNote').textContent='Perícia, Força e Sorte não passam do valor inicial (muda o inicial se o livro mandar).'+(temFe?' A Fé pode subir acima do inicial.':'');
+  $('#dead').innerHTML=S.ene[1]<=0?'<div class="dead">A tua Força chegou a 0 — a aventura termina aqui. Podes desfazer ou criar uma nova personagem.</div>':'';
+  // parágrafo
+  $('#parNow').textContent='Estás no § '+S.par;
+  const pi=$('#parIn');if(document.activeElement!==pi)pi.value='';pi.placeholder=S.par;
+  const cur=M.n[S.par],si=$('#saiIn');if(document.activeElement!==si)si.value=cur&&cur.s.length?cur.s.join(', '):'';
+  $('#saiChips').innerHTML=cur&&cur.s.length?'<span class="ph">Ir para:</span>'+cur.s.map(p=>chip(p,temE(S.par,p)||(M.n[p]&&M.n[p].v)?'':'novo')).join(''):'';
+  const ph=$('#parH');ph.classList.toggle('all',parAll);
+  ph.innerHTML=S.parH.length?'<span class="ph">Anteriores:</span>'+(parAll?S.parH:S.parH.slice(0,5)).map(p=>`<button data-act="voltar" data-p="${p}">§ ${p}</button>`).join('')
+    +(S.parH.length>5?`<button class="mini" data-act="parAll">${parAll?'Só os últimos 5':'Ver todos ('+S.parH.length+')'}</button>`:'')+`<button class="mini" data-act="parClear">Limpar</button>`:'';
+  // combate
+  const en=S.inim[S.alvo];
+  $('#vs').innerHTML=`<div><div class="who">Tu · P ${S.hab[1]}</div><div class="big">${S.ene[1]}</div><div class="who">Força</div></div><div class="who">contra</div>
+    <div><div class="who">${en?esc(en.n)+' · P '+en.h:'Sem adversário'}</div><div class="big">${en?en.e:'—'}</div><div class="who">Força</div></div>`;
+  $('#foes').innerHTML=S.inim.map((f,i)=>`<div class="foe${i===S.alvo?' on':''}${f.e<=0?' out':''}">
+    <button data-act="alvo" data-i="${i}" aria-label="Lutar com ${esc(f.n)}">${i===S.alvo?'⚔':'○'}</button>
+    <div><div class="nm">${esc(f.n)}${f.e<=0?' — derrotado':''}</div><div class="sm">Perícia ${f.h} · Força ${f.e}</div></div>
+    <div class="ctl"><button data-act="fe-" data-i="${i}" aria-label="Menos Força">−</button><button data-act="fe+" data-i="${i}" aria-label="Mais Força">+</button><button data-act="rmFoe" data-i="${i}" aria-label="Remover">×</button></div></div>`).join('')||'<p class="note">Adiciona a criatura com os valores do parágrafo.</p>';
+  $('#last').textContent=S.ult?S.ult.txt:'';
+  // mochila
+  const c=(k,lb,extra)=>`<div class="cnt"><div class="lb">${lb}</div><div class="v">${S[k]}</div>
+    <div class="row2"><button data-act="cnt" data-k="${k}" data-d="-1" aria-label="Menos ${lb}">−</button><button data-act="cnt" data-k="${k}" data-d="1" aria-label="Mais ${lb}">+</button></div>${extra||''}</div>`;
+  $('#counts').innerHTML=c('prov','Provisões','<button class="pri" data-act="comer">Comer (+4 Força)</button>')+c('ouro','Moedas de ouro','<div class="row2"><button data-act="cnt" data-k="ouro" data-d="-5">−5</button><button data-act="cnt" data-k="ouro" data-d="5">+5</button></div>');
+  $('#lists').innerHTML=LISTS.map(([k,t,phd])=>`<div class="lst"><h3>${t}</h3><ul>${S[k].map((x,i)=>`<li><span>${esc(x)}</span><button data-act="rm" data-k="${k}" data-i="${i}" aria-label="Remover ${esc(x)}">×</button></li>`).join('')||'<li class="empty">Nada por agora.</li>'}</ul>
+    <form data-add="${k}"><input list="dl-${k}" placeholder="${phd}" aria-label="Acrescentar a ${t}"><button>Pôr</button></form>
+    <datalist id="dl-${k}">${(SUG[k]||[]).filter(x=>!S[k].includes(x)).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>`).join('');
+  const nt=$('#notas');if(document.activeElement!==nt)nt.value=S.notas;
+  $('#log').innerHTML=S.log.map(l=>`<li><small>§ ${l.p}</small>${esc(l.t)}</li>`).join('');
+  renderMapa();
+}
+function renderMapa(){
+  const vis=Object.keys(M.n).filter(p=>M.n[p].v).length,mortes=Object.values(M.n).filter(n=>n.m==='morte').length;
+  const todo=[];for(const a in M.n)for(const t of M.n[a].s)if(!temE(+a,t)&&!(M.n[t]&&M.n[t].v))todo.push([+a,t]);
+  $('#mapStats').innerHTML=`<span>${vis} parágrafos visitados</span><span>${todo.length} por explorar</span><span>${mortes} ☠</span>`;
+  $('#todo').innerHTML=todo.length?todo.sort((x,y)=>x[1]-y[1]).map(([a,t])=>`<button data-act="ir" data-p="${t}" title="Saída do § ${a}">§ ${t} <small style="color:var(--mut)">(de ${a})</small></button>`).join(''):'<span class="note">Nada pendente. Escreve as saídas de cada parágrafo para as veres aqui.</span>';
+  const vistos=new Set();
+  const no=p=>{const n=M.n[p]||{nm:'',m:'',s:[]};const lab=`§ ${p}${n.m?' '+MARK[n.m]:''}${n.nm?' <small>· '+esc(n.nm)+'</small>':''}`;
+    if(vistos.has(p))return`<li><button class="nd ref" data-act="sel" data-p="${p}">↺ ${lab}</button></li>`;vistos.add(p);
+    const filhos=n.s.map(t=>temE(p,t)||(M.n[t]&&M.n[t].v)?no(t):`<li><button class="nd un" data-act="ir" data-p="${t}">§ ${t} · por explorar</button></li>`).join('');
+    return`<li><button class="nd${p===S.par?' cur':''}" data-act="sel" data-p="${p}">${lab}</button>${filhos?'<ul>'+filhos+'</ul>':''}</li>`};
+  const raiz=M.n[1]?[1]:[];let html=raiz.map(no).join('');
+  for(const p of Object.keys(M.n).map(Number).sort((a,b)=>a-b))if(M.n[p].v&&!vistos.has(p)&&!M.e.some(e=>+e.split('>')[1]===p))html+=no(p);
+  for(const p of Object.keys(M.n).map(Number).sort((a,b)=>a-b))if(M.n[p].v&&!vistos.has(p))html+=no(p);
+  $('#tree').innerHTML=html||'<li class="note">Ainda sem percurso. Começa no § 1 e usa "Ir".</li>';
+  if(sel!=null){const n=nd(sel);$('#ed').innerHTML=`<div class="ed"><strong style="font-size:20px">§ ${sel}</strong>
+    <label class="field" style="margin:0">Nome do sítio<input id="edNm" value="${esc(n.nm)}" placeholder="Ex.: Cripta, Biblioteca"></label>
+    <div class="marks">${Object.entries({'':'Sem marca',morte:'☠ Morte',estrela:'⭐ Importante',duvida:'❓ Dúvida'}).map(([k,l])=>`<button data-act="mark" data-m="${k}" aria-pressed="${n.m===k}">${l}</button>`).join('')}</div>
+    <label class="field" style="margin:0">Saídas<input id="edS" inputmode="numeric" value="${n.s.join(', ')}"></label>
+    <div class="line" style="margin:0"><button class="pri" data-act="edOk">Guardar</button><button data-act="ir" data-p="${sel}">Ir para § ${sel}</button><button data-act="edX">Fechar</button></div></div>`}
+  else $('#ed').innerHTML='';
+}
+function tab(t){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));put('fa-tab',t)}
+const nums=s=>[...new Set((s.match(/\d+/g)||[]).map(Number).filter(n=>n>0))];
+const vaiPara=p=>{if(!p||p===S.par)return;act(()=>{liga(S.par,p);S.parH=[S.par,...S.parH.filter(x=>x!==S.par&&x!==p)].slice(0,60);S.par=p})};
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab)return tab(b.dataset.tab);
+  const a=b.dataset.act,k=b.dataset.k,i=+b.dataset.i,d=+b.dataset.d,p=+b.dataset.p;
+  if(busy&&['assalto','sorteCb','fugir','undo','nova'].includes(a))return;
+  if(['r1','r2','sorte','fe'].includes(a))lanca(a);
+  else if(a==='shake')setShake(!shakeOn);
+  else if(a==='undo'){if(!H.length){res.textContent='Nada para desfazer.';return}const o=JSON.parse(H.pop());S=o.S;M=o.M;save();render()}
+  else if(a==='st')act(()=>setSt(k,S[k][1]+d))
+  else if(a==='cnt')act(()=>{S[k]=Math.max(0,S[k]+d)})
+  else if(a==='comer'){if(S.prov<=0)return;act(()=>{S.prov--;const o=S.ene[1];setSt('ene',o+4);addLog(`Comeu uma refeição: Força ${o} → ${S.ene[1]}.`)})}
+  else if(a==='rm')act(()=>{addLog(`Retirou "${S[k][i]}".`);S[k].splice(i,1)})
+  else if(a==='voltar')act(()=>{S.parH=S.parH.filter(x=>x!==p);S.parH.unshift(S.par);S.par=p})
+  else if(a==='ir')vaiPara(p)
+  else if(a==='parAll'){parAll=!parAll;render()}
+  else if(a==='parClear')act(()=>{S.parH=[];parAll=false})
+  else if(a==='sel'){sel=p;renderMapa();$('#ed').scrollIntoView({block:'nearest'})}
+  else if(a==='mark')act(()=>{const n=nd(sel);n.m=b.dataset.m;n.v=1;n.nm=$('#edNm').value.trim();n.s=nums($('#edS').value)})
+  else if(a==='edOk'){const nm=$('#edNm').value.trim(),s=nums($('#edS').value);act(()=>{const n=nd(sel);n.nm=nm;n.s=s});sel=null;renderMapa()}
+  else if(a==='edX'){sel=null;renderMapa()}
+  else if(a==='mapaAsk')$('#mapaBox').innerHTML=`<div class="confirm"><p style="margin-top:0">Apagar todo o mapa deste livro? Podes desfazer logo a seguir.</p><div class="line" style="margin:0"><button class="pri" data-act="mapaDel">Sim, apagar</button><button data-act="mapaNo">Cancelar</button></div></div>`
+  else if(a==='mapaNo')$('#mapaBox').innerHTML=''
+  else if(a==='mapaDel'){$('#mapaBox').innerHTML='';act(()=>{M={n:{},e:[]}})}
+  else if(a==='alvo')act(()=>{S.alvo=i;S.ult=null})
+  else if(a==='fe-'||a==='fe+')act(()=>{S.inim[i].e=Math.max(0,S.inim[i].e+(a==='fe+'?1:-1))})
+  else if(a==='rmFoe')act(()=>{S.inim.splice(i,1);if(S.alvo>=S.inim.length)S.alvo=Math.max(0,S.inim.length-1);S.ult=null})
+  else if(a==='assalto'){const en=S.inim[S.alvo];if(!en||en.e<=0){$('#last').textContent='Escolhe um adversário vivo.';return}if(S.ene[1]<=0)return;
+    const pp=[d6(),d6()],q=[d6(),d6()],ta=pp[0]+pp[1]+S.hab[1],tb=q[0]+q[1]+en.h;$('#last').textContent='…';
+    show(pp,q,`Tu <b>${ta}</b> · ${esc(en.n)} <b>${tb}</b>`,()=>act(()=>{let r;
+      if(ta>tb){en.e=Math.max(0,en.e-2);r={t:'deu',txt:`Feriste ${en.n} (−2).`}}else if(tb>ta){setSt('ene',S.ene[1]-2);r={t:'levou',txt:`${en.n} feriu-te (−2).`}}else r={t:'emp',txt:'Empate: ninguém é ferido.'};
+      r.i=S.alvo;r.usada=false;if(en.e<=0)r.txt+=` ${en.n} foi derrotado!`;if(S.ene[1]<=0)r.txt+=' Caíste…';S.ult=r;addLog(`Assalto contra ${en.n}: ${ta} vs ${tb}. ${r.txt}`)}))}
+  else if(a==='sorteCb'){const u=S.ult,en=u&&S.inim[u.i];if(!u||u.t==='emp'||u.usada||!en){$('#last').textContent='Só depois de um assalto com ferimento, uma vez.';return}if(S.sor[1]<=0)return;
+    const r=testeSorte(),sv=S.sor[1];$('#last').textContent='…';
+    show([r.a,r.b],[],`${r.t} contra Sorte ${sv}: <b class="${r.ok?'ok':'ko'}">${r.ok?'Com sorte!':'Sem sorte…'}</b>`,()=>act(()=>{const x=S.ult,f=S.inim[x.i];x.usada=true;let t;
+      if(x.t==='deu'){if(r.ok){f.e=Math.max(0,f.e-2);t=`Golpe certeiro: ${f.n} perde mais 2.`}else{f.e+=1;t=`Só um arranhão: ${f.n} recupera 1.`}}
+      else{if(r.ok){setSt('ene',S.ene[1]+1);t='Evitaste o pior: recuperas 1.'}else{setSt('ene',S.ene[1]-1);t='Golpe pesado: perdes mais 1.'}}
+      setSt('sor',S.sor[1]-1);x.txt=t;addLog(`Sorte em combate (${r.t} vs ${sv}): ${t}`)}))}
+  else if(a==='fugir')act(()=>{setSt('ene',S.ene[1]-2);S.ult={t:'emp',txt:'Fugiste do combate (−2 Força).',usada:true};addLog('Fugiu do combate: −2 Força.')})
+  else if(a==='novaAsk')$('#novaBox').innerHTML=`<div class="confirm"><p style="margin-top:0">Lançar novos atributos e começar de novo? O mapa e as notas ficam. Podes desfazer logo a seguir.</p><div class="line" style="margin:0"><button class="pri" data-act="nova">Sim, nova personagem</button><button data-act="cancel">Cancelar</button></div></div>`
+  else if(a==='cancel')$('#novaBox').innerHTML=''
+  else if(a==='nova'){$('#novaBox').innerHTML='';act(()=>{const nt=S.notas;S=novo(S.nome);S.notas=nt;intro()});res.innerHTML=STATS().map(k=>`${NOME[k]} <b>${S[k][0]}</b>`).join(' · ')}
+  else if(a==='exportar'){const data=JSON.stringify({app:'ficha-de-aventura',v:1,livro:BK,ficha:S,mapa:M,sugestoes:SUG},null,1);
+    const u=URL.createObjectURL(new Blob([data],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=`aventura-${BK}-${new Date().toLocaleDateString('pt-PT').replace(/\//g,'-')}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#impMsg').textContent='Ficheiro exportado.'}
+  else if(a==='importar')$('#impFile').click();
+});
+$('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());
+  if(o.app!=='ficha-de-aventura'||!BOOKS[o.livro]||!o.ficha||!o.ficha.hab)throw 0;
+  BK=o.livro;put(kS(),o.ficha);put(kM(),o.mapa||{n:{},e:[]});put(kG(),o.sugestoes||{});put('fa-livro',BK);carrega();render();$('#impMsg').textContent='Importado: '+BOOKS[BK].t+'.'}
+  catch(x){$('#impMsg').textContent='Este ficheiro não parece uma cópia desta ficha.'}e.target.value=''});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='livro'){save();BK=t.value;put('fa-livro',BK);carrega();render()}
+  else if(t.dataset.ini){const k=t.dataset.ini,v=Math.max(0,parseInt(t.value)||0);act(()=>{S[k][0]=v;if(CAP[k])setSt(k,S[k][1]);addLog(`${NOME[k]} inicial passa a ${v}.`)})}
+  else if(t.id==='nome')act(()=>{S.nome=t.value.trim()})});
+$('#notas').addEventListener('input',e=>{S.notas=e.target.value;save()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.id==='parForm'){vaiPara(parseInt($('#parIn').value));$('#parIn').blur()}
+  else if(f.id==='saiForm'){const s=nums($('#saiIn').value);act(()=>{const n=nd(S.par);n.v=1;n.s=s});$('#saiIn').blur()}
+  else if(f.id==='addFoe'){const n=$('#fN').value.trim(),h=parseInt($('#fH').value),en=parseInt($('#fE').value);if(!n||!h||!en)return;act(()=>{S.inim.push({n,h,e:en});S.alvo=S.inim.length-1;S.ult=null;addLog(`Combate: ${n} (Perícia ${h}, Força ${en}).`)});f.reset()}
+  else if(f.dataset.add){const k=f.dataset.add,v=f.querySelector('input').value.trim();if(!v)return;lembra(k,v);act(()=>{S[k].push(v);addLog(`Acrescentou "${v}".`)})}});
+
+carrega();nd(S.par).v=1;save();render();shakeBtn();tab(get('fa-tab','ficha'));
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>

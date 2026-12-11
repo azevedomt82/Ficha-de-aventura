@@ -1,0 +1,39 @@
+# Ficha de Aventura
+
+Ficha de aventura digital para jogar livros-jogo da colecção **Fighting Fantasy / Aventuras Fantásticas** sem lápis nem folha à parte.
+
+Não inclui texto, mapas nem ilustrações dos livros. Só tens as ferramentas; o livro continua a ser teu.
+
+## O que faz
+
+- **Dados** com animação: 1 ou 2 dados, Testar a Sorte, Testar a Fé (com modificador).
+- **Abanar para lançar**: liga o botão 📳 e abana o telemóvel para repetir o último lançamento.
+- **Personagem**: atributos lançados com as regras do livro (Perícia, Força, Sorte, Fé), com limites ao valor inicial.
+- **Combate** assalto a assalto, com vários inimigos, uso da Sorte e fuga.
+- **Mochila**: provisões, ouro, equipamento, tesouro, feitiços e aflições, com sugestões do que já escreveste.
+- **Parágrafo actual** e histórico, para voltares atrás.
+- **Mapa do percurso**: regista as ligações entre parágrafos, as saídas por explorar e as mortes (☠). O mapa é guardado por livro e mantém-se entre personagens.
+- **Notas**, **diário** automático e **desfazer**.
+- **Cópia de segurança**: exportar/importar um ficheiro `.json` para mudar de aparelho.
+- Funciona **sem rede** e pode ser **instalada no ecrã inicial** (PWA).
+
+Os dados ficam só no browser do aparelho (localStorage).
+
+## Acrescentar um livro
+
+No `index.html`, junta uma entrada ao objecto `BOOKS`:
+
+```js
+'id-do-livro': {
+  t: 'Título do livro',
+  at: { hab: [1, 6], ene: [2, 12], sor: [1, 6] }, // [n.º de dados, soma]; junta fe: [1, 3] se o livro tiver Fé
+  prov: 10,
+  equip: ['Espada', 'Armadura de couro', 'Lanterna']
+}
+```
+
+Depois de alterar ficheiros, muda a versão `V` no `sw.js` para os telemóveis receberem a actualização.
+
+## Publicar
+
+Settings → Pages → *Deploy from a branch* → `main` / `(root)`.
