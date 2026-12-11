@@ -1,5 +1,5 @@
 // Guarda a app para funcionar sem rede. Muda a versão quando alterares ficheiros.
-const V = 'ficha-v2';
+const V = 'ficha-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

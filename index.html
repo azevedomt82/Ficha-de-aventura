@@ -348,9 +348,9 @@ function render(){
   // mochila
   const c=(k,lb,extra)=>`<div class="cnt"><div class="lb">${lb}</div><div class="v">${S[k]}</div>
     <div class="row2"><button data-act="cnt" data-k="${k}" data-d="-1" aria-label="Menos ${lb}">−</button><button data-act="cnt" data-k="${k}" data-d="1" aria-label="Mais ${lb}">+</button></div>${extra||''}</div>`;
-  $('#counts').innerHTML=c('prov','Provisões','<button class="pri" data-act="comer">Comer (+4 Força)</button>')+c('ouro','Moedas de ouro','<div class="row2"><button data-act="cnt" data-k="ouro" data-d="-5">−5</button><button data-act="cnt" data-k="ouro" data-d="5">+5</button></div><div class="note" style="text-align:center">Objectos valem '+(soma('equip')+soma('tesouro'))+' PO · fortuna total '+(S.ouro+soma('equip')+soma('tesouro'))+' PO</div>');
-  $('#lists').innerHTML=LISTS.map(([k,t,phd,val])=>`<div class="lst"><h3>${t}${val?`<span class="tot">Total: ${soma(k)} PO</span>`:''}</h3><ul>${S[k].map((x,i)=>`<li><span>${esc(x.n)}</span>${val?`<input class="val" type="number" inputmode="numeric" min="0" data-val="${k}" data-i="${i}" value="${esc(x.v)}" placeholder="PO" aria-label="Valor de ${esc(x.n)}">`:''}<button data-act="rm" data-k="${k}" data-i="${i}" aria-label="Remover ${esc(x.n)}">×</button></li>`).join('')||'<li class="empty">Nada por agora.</li>'}</ul>
-    <form data-add="${k}"><input class="nm" list="dl-${k}" placeholder="${phd}" aria-label="Acrescentar a ${t}">${val?'<input class="val" type="number" inputmode="numeric" min="0" placeholder="PO" aria-label="Valor em moedas de ouro">':''}<button>Pôr</button></form>
+  $('#counts').innerHTML=c('prov','Provisões','<button class="pri" data-act="comer">Comer (+4 Força)</button>')+c('ouro','Moedas de ouro','<div class="row2"><button data-act="cnt" data-k="ouro" data-d="-5">−5</button><button data-act="cnt" data-k="ouro" data-d="5">+5</button></div><div class="note" style="text-align:center">Objectos valem '+(soma('equip')+soma('tesouro'))+' moedas · fortuna total '+(S.ouro+soma('equip')+soma('tesouro'))+' moedas</div>');
+  $('#lists').innerHTML=LISTS.map(([k,t,phd,val])=>`<div class="lst"><h3>${t}${val?`<span class="tot">Total: ${soma(k)} moedas</span>`:''}</h3><ul>${S[k].map((x,i)=>`<li><span>${esc(x.n)}</span>${val?`<input class="val" type="number" inputmode="numeric" min="0" data-val="${k}" data-i="${i}" value="${esc(x.v)}" placeholder="Moedas" aria-label="Valor de ${esc(x.n)}">`:''}<button data-act="rm" data-k="${k}" data-i="${i}" aria-label="Remover ${esc(x.n)}">×</button></li>`).join('')||'<li class="empty">Nada por agora.</li>'}</ul>
+    <form data-add="${k}"><input class="nm" list="dl-${k}" placeholder="${phd}" aria-label="Acrescentar a ${t}">${val?'<input class="val" type="number" inputmode="numeric" min="0" placeholder="Moedas" aria-label="Valor em moedas de ouro">':''}<button>Pôr</button></form>
     <datalist id="dl-${k}">${(SUG[k]||[]).filter(x=>!S[k].some(y=>y.n===x)).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>`).join('');
   const nt=$('#notas');if(document.activeElement!==nt)nt.value=S.notas;
   $('#log').innerHTML=S.log.map(l=>`<li><small>§ ${l.p}</small>${esc(l.t)}</li>`).join('');
@@ -392,7 +392,7 @@ document.addEventListener('click',e=>{
   else if(a==='st')act(()=>setSt(k,S[k][1]+d))
   else if(a==='cnt')act(()=>{S[k]=Math.max(0,S[k]+d)})
   else if(a==='comer'){if(S.prov<=0){toast('Já não tens provisões.');return}const cheio=S.ene[1]>=S.ene[0];act(()=>{S.prov--;const o=S.ene[1];setSt('ene',o+4);addLog(`Comeu uma refeição: Força ${o} → ${S.ene[1]}.`)},`Comeste uma refeição (restam ${S.prov-1}).`+(cheio?` A Força já estava no máximo (${S.ene[0]}).`:''))}
-  else if(a==='rm'){const x=S[k][i],val=LISTS.find(l=>l[0]===k)[3];act(()=>{addLog(`Retirou "${x.n}".`);S[k].splice(i,1)},`Retiraste ${x.n}.`+(val?` Total: ${soma(k)-(+x.v||0)} PO.`:''))}
+  else if(a==='rm'){const x=S[k][i],val=LISTS.find(l=>l[0]===k)[3];act(()=>{addLog(`Retirou "${x.n}".`);S[k].splice(i,1)},`Retiraste ${x.n}.`+(val?` Total: ${soma(k)-(+x.v||0)} moedas.`:''))}
   else if(a==='voltar')act(()=>{S.parH=S.parH.filter(x=>x!==p);S.parH.unshift(S.par);S.par=p})
   else if(a==='ir')vaiPara(p)
   else if(a==='parAll'){parAll=!parAll;render()}
@@ -433,14 +433,14 @@ $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='livro'){save();BK=t.value;put('fa-livro',BK);carrega();render()}
   else if(t.dataset.ini){const k=t.dataset.ini,v=Math.max(0,parseInt(t.value)||0);act(()=>{S[k][0]=v;if(CAP[k])setSt(k,S[k][1]);addLog(`${NOME[k]} inicial passa a ${v}.`)})}
-  else if(t.dataset.val){const k=t.dataset.val,i=+t.dataset.i,v=t.value===''?'':Math.max(0,parseInt(t.value)||0);act(()=>{S[k][i].v=v},`${S[k][i].n}: ${v===''?'sem valor':v+' PO'}. Total: ${soma(k)-(+S[k][i].v||0)+(+v||0)} PO.`)}
+  else if(t.dataset.val){const k=t.dataset.val,i=+t.dataset.i,v=t.value===''?'':Math.max(0,parseInt(t.value)||0);act(()=>{S[k][i].v=v},`${S[k][i].n}: ${v===''?'sem valor':v+' moedas'}. Total: ${soma(k)-(+S[k][i].v||0)+(+v||0)} moedas.`)}
   else if(t.id==='nome')act(()=>{S.nome=t.value.trim()})});
 $('#notas').addEventListener('input',e=>{S.notas=e.target.value;save()});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.id==='parForm'){vaiPara(parseInt($('#parIn').value));$('#parIn').blur()}
   else if(f.id==='saiForm'){const s=nums($('#saiIn').value);act(()=>{const n=nd(S.par);n.v=1;n.s=s});$('#saiIn').blur()}
   else if(f.id==='addFoe'){const n=$('#fN').value.trim(),h=parseInt($('#fH').value),en=parseInt($('#fE').value);if(!n||!h||!en)return;act(()=>{S.inim.push({n,h,e:en});S.alvo=S.inim.length-1;S.ult=null;addLog(`Combate: ${n} (Perícia ${h}, Força ${en}).`)});f.reset()}
-  else if(f.dataset.add){const k=f.dataset.add,v=f.querySelector('.nm').value.trim(),vi=f.querySelector('.val'),pv=vi&&vi.value!==''?Math.max(0,parseInt(vi.value)||0):'';if(!v)return;lembra(k,v);act(()=>{S[k].push({n:v,v:pv});addLog(`Acrescentou "${v}"${pv!==''?` (${pv} PO)`:''}.`)},`Puseste ${v}${pv!==''?` (${pv} PO)`:''}.`+(vi?` Total: ${soma(k)+(+pv||0)} PO.`:''))}});
+  else if(f.dataset.add){const k=f.dataset.add,v=f.querySelector('.nm').value.trim(),vi=f.querySelector('.val'),pv=vi&&vi.value!==''?Math.max(0,parseInt(vi.value)||0):'';if(!v)return;lembra(k,v);act(()=>{S[k].push({n:v,v:pv});addLog(`Acrescentou "${v}"${pv!==''?` (${pv} moedas)`:''}.`)},`Puseste ${v}${pv!==''?` (${pv} moedas)`:''}.`+(vi?` Total: ${soma(k)+(+pv||0)} moedas.`:''))}});
 
 carrega();nd(S.par).v=1;save();render();shakeBtn();tab(get('fa-tab','ficha'));
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
