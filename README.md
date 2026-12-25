@@ -13,6 +13,8 @@ Não inclui texto, mapas nem ilustrações dos livros. Só tens as ferramentas; 
 - **Mochila**: provisões, ouro, equipamento, tesouro, feitiços e aflições, com sugestões do que já escreveste.
 - **Parágrafo actual** e histórico, para voltares atrás.
 - **Mapa do percurso**: regista as ligações entre parágrafos, as saídas por explorar e as mortes (☠). O mapa é guardado por livro e mantém-se entre personagens.
+- **Momentos**: marca um parágrafo como monstro, comerciante, armadilha, tesouro ou pista, com texto teu; ao voltares lá, abre um pop-up com ações. Ficam só no aparelho e desligam-se por perfil.
+- **Fim da aventura**: ecrã próprio de cada livro, com botão "Morri aqui".
 - **Notas**, **diário** automático e **desfazer**.
 - **Perfis**: várias pessoas no mesmo aparelho, cada uma com as suas partidas, sem palavra-passe.
 - **Ajuda** em seis passos, que aparece na primeira vez de cada perfil.
