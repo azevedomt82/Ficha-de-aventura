@@ -9,6 +9,7 @@ Não inclui texto, mapas nem ilustrações dos livros. Só tens as ferramentas; 
 - **Dados** com animação: 1 ou 2 dados, Testar a Sorte, Testar a Fé (com modificador).
 - **Abanar para lançar**: liga o botão 📳 e abana o telemóvel para repetir o último lançamento.
 - **Personagem**: atributos lançados com as regras do livro (Perícia, Força, Sorte, Fé), com limites ao valor inicial.
+- **Criação de personagem** automática ou passo a passo, com os dados lançados um atributo de cada vez.
 - **Nomes sorteados** ao estilo de cada livro (listas em `NOMES`).
 - **Combate** assalto a assalto, com vários inimigos, uso da Sorte e fuga.
 - **Mochila**: provisões, ouro, equipamento, tesouro, feitiços e aflições, com sugestões do que já escreveste.
