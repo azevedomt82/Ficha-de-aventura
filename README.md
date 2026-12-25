@@ -18,6 +18,7 @@ Não inclui texto, mapas nem ilustrações dos livros. Só tens as ferramentas; 
 - **Momentos**: marca um parágrafo como monstro, comerciante, armadilha, tesouro ou pista, com texto teu; ao voltares lá, abre um pop-up com ações. Ficam só no aparelho e desligam-se por perfil.
 - **Fim da aventura**: ecrã próprio de cada livro, com botão "Morri aqui".
 - **Cenário vivo**: cada livro tem efeitos próprios; na Mansão o ecrã escurece com o Medo, no Vampiro a vela segue a Fé e na Cidade acendem-se janelas à medida que exploras. Desliga-se por perfil.
+- **Cemitério**: uma campa por herói caído, com nome, parágrafos andados e causa da morte.
 - **Notas**, **diário** automático e **desfazer**.
 - **Perfis**: várias pessoas no mesmo aparelho, cada uma com as suas partidas, sem palavra-passe.
 - **Ajuda** em seis passos, que aparece na primeira vez de cada perfil.
