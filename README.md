@@ -14,6 +14,8 @@ Não inclui texto, mapas nem ilustrações dos livros. Só tens as ferramentas; 
 - **Parágrafo actual** e histórico, para voltares atrás.
 - **Mapa do percurso**: regista as ligações entre parágrafos, as saídas por explorar e as mortes (☠). O mapa é guardado por livro e mantém-se entre personagens.
 - **Notas**, **diário** automático e **desfazer**.
+- **Perfis**: várias pessoas no mesmo aparelho, cada uma com as suas partidas, sem palavra-passe.
+- **Ajuda** em seis passos, que aparece na primeira vez de cada perfil.
 - **Cópia de segurança**: exportar/importar um ficheiro `.json` para mudar de aparelho.
 - Funciona **sem rede** e pode ser **instalada no ecrã inicial** (PWA).
 

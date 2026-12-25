@@ -31,6 +31,7 @@ input,textarea,select{font-size:16px;background:var(--card);border:1px solid var
 .sub{display:flex;gap:8px;align-items:center;color:#d6bfb4;font-size:15px;margin:6px 0 14px;flex-wrap:wrap}
 .sub select{width:auto;min-height:38px;padding:4px 8px;background:#ffffff14;border-color:#ffffff30;color:var(--bone)}
 .sub select option{color:#1d1215}
+.quem{margin-top:-6px}.quem button{font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tray{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;min-height:128px;padding:16px;border-radius:18px;background:radial-gradient(circle at 50% 30%,#6b1426,#2c0610);box-shadow:inset 0 4px 18px #0008}
 .die{width:84px;height:84px;border-radius:16px;background:linear-gradient(150deg,#fffaf1,#e2d6c3);box-shadow:0 6px 0 #b9a990,0 10px 16px #0007;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:12px;gap:4px;will-change:transform}
 .die.foe{background:linear-gradient(150deg,#3a2a2e,#1c1215);box-shadow:0 6px 0 #0d0709,0 10px 16px #0007}
@@ -55,6 +56,7 @@ input,textarea,select{font-size:16px;background:var(--card);border:1px solid var
 <header class="top"><div class="wrap">
   <h1 id="titulo">Ficha de Aventura</h1>
   <div class="sub"><label for="livro">Livro</label><select id="livro"></select><span id="nomeTop"></span></div>
+  <div class="sub quem"><button data-act="perfis" id="btnPerfil"></button><button data-act="ajuda">❔ Ajuda</button></div>
   <div class="tray" id="tray" aria-live="polite"></div>
   <div class="res" id="res">Toca num botão para lançar.</div>
   <div class="btns" id="btns">
@@ -121,7 +123,7 @@ h3{font-family:"Alegreya SC";font-size:19px;margin:18px 0 8px}
   <div class="line"><button data-act="novaAsk">Nova personagem…</button></div>
   <div id="novaBox"></div>
   <h3>Cópia de segurança</h3>
-  <p class="note">Tudo fica guardado neste aparelho. Para passar para outro, exporta aqui e importa lá. Inclui a personagem, o mapa e as sugestões deste livro.</p>
+  <p class="note">Tudo fica guardado neste aparelho. Para passar para outro, exporta aqui e importa lá. Inclui a personagem, o mapa e as sugestões deste livro. Importar substitui a partida desse livro no perfil que estiver escolhido.</p>
   <div class="line"><button data-act="exportar">Exportar</button><button data-act="importar">Importar…</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
   <div id="impMsg" class="note"></div>
 </section>
@@ -228,6 +230,29 @@ textarea{min-height:46vh;resize:vertical;line-height:1.5}
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<style>
+dialog{width:min(94vw,520px);max-height:90dvh;overflow-y:auto;border:2px solid var(--red);border-radius:18px;padding:20px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#1a0509cc}
+dialog h2{margin-top:0}dialog p{margin:0 0 10px}dialog ul,dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:6px}
+.pf{display:grid;gap:8px;margin:12px 0}
+.pf .p{display:flex;gap:6px}.pf .p>button:first-child{flex:1;text-align:left;font-weight:700;overflow-wrap:anywhere;padding-block:8px}
+.pf .p>button[aria-current=true]{background:var(--red);color:#fff;border-color:transparent}
+.pform{display:flex;gap:8px;margin-top:12px}.pform button{flex:none}
+.passos{display:flex;gap:6px;justify-content:center;margin:14px 0}.passos i{width:9px;height:9px;border-radius:50%;background:var(--line)}.passos i.on{background:var(--red)}
+.nav{display:flex;gap:8px;justify-content:space-between}
+</style>
+<dialog id="dPerfis" aria-labelledby="pfT">
+  <h2 id="pfT">Quem vai jogar?</h2>
+  <p class="note">Cada perfil tem as suas personagens, mapas e notas. Fica tudo só neste aparelho, sem palavra-passe.</p>
+  <div class="pf" id="pfLista"></div>
+  <div id="pfBox"></div>
+  <form class="pform" id="pfNovo"><input id="pfNome" maxlength="24" placeholder="Nome do novo perfil" aria-label="Nome do novo perfil" autocomplete="off"><button class="pri">Criar</button></form>
+  <div class="line"><button data-act="pfFechar">Fechar</button></div>
+</dialog>
+<dialog id="dAjuda" aria-labelledby="ajT"><div id="ajTxt"></div><div class="passos" id="ajP" aria-hidden="true"></div>
+  <div class="nav"><button data-act="ajAnt" id="ajAnt">Anterior</button><button data-act="ajFim" id="ajFim">Saltar</button><button class="pri" data-act="ajSeg" id="ajSeg">Seguinte</button></div>
+</dialog>
+
 <script>
 {
 /* Livros: para acrescentar outro, junta uma entrada aqui.
@@ -248,9 +273,15 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const get=(k,def)=>{try{const v=localStorage.getItem(k);return v==null?def:JSON.parse(v)}catch(e){return def}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
-let BK=get('fa-livro','maldicao-vampiro');if(!BOOKS[BK])BK='maldicao-vampiro';
+// Perfis: o primeiro tem id '' e usa as chaves originais, para não perder partidas antigas.
+let PF=get('fa-perfis',null);if(!Array.isArray(PF)||!PF.length)PF=[{id:'',n:'Jogador 1'}];
+let PID=get('fa-perfil',PF[0].id);if(!PF.some(p=>p.id===PID))PID=PF[0].id;
+const chave=(k,id=PID)=>id?'fa-p'+id+k.slice(2):k;
+const perfil=()=>PF.find(p=>p.id===PID);
+const savePF=()=>{put('fa-perfis',PF);put('fa-perfil',PID)};
+let BK;const lerLivro=()=>{BK=get(chave('fa-livro'),'maldicao-vampiro');if(!BOOKS[BK])BK='maldicao-vampiro'};lerLivro();
 let S,M,SUG;const H=[];let parAll=false,sel=null;
-const kS=()=>'fa-ficha-'+BK,kM=()=>'fa-mapa-'+BK,kG=()=>'fa-sug-'+BK;
+const kS=()=>chave('fa-ficha-'+BK),kM=()=>chave('fa-mapa-'+BK),kG=()=>chave('fa-sug-'+BK);
 const STATS=()=>Object.keys(BOOKS[BK].at);
 const addLog=t=>{S.log.unshift({p:S.par,t});if(S.log.length>300)S.log.length=300};
 const intro=()=>addLog('Nova personagem — '+STATS().map(k=>`${NOME[k]} ${S[k][0]}`).join(', ')+'.');
@@ -259,7 +290,7 @@ function novo(nome=''){const b=BOOKS[BK],s={nome,prov:b.prov,ouro:0,equip:b.equi
 function carrega(){S=get(kS(),null);if(!S||!S.hab){S=novo();intro()}for(const k of STATS())if(!S[k])S[k]=[0,0];for(const[k]of LISTS)S[k]=(S[k]||[]).map(item);
   M=get(kM(),null)||{n:{},e:[]};SUG=get(kG(),{});H.length=0;sel=null;parAll=false;
   for(const[k]of LISTS)(S[k]||[]).forEach(x=>{if(!(SUG[k]||[]).includes(x.n))lembra(k,x.n)})}
-const save=()=>{put(kS(),S);put(kM(),M);put('fa-livro',BK)};
+const save=()=>{put(kS(),S);put(kM(),M);put(chave('fa-livro'),BK)};
 const lembra=(k,v)=>{SUG[k]=[v,...(SUG[k]||[]).filter(x=>x.toLowerCase()!==v.toLowerCase())].slice(0,200);put(kG(),SUG)};
 const setSt=(k,v)=>{S[k][1]=Math.max(0,CAP[k]?Math.min(v,S[k][0]):v)};
 // mapa
@@ -305,7 +336,7 @@ function lanca(mode){if(busy)return;lastMode=mode;
 // abanar
 let shakeOn=get('fa-abanar',false),lastShake=0;
 const onMotion=e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;const m=Math.hypot(g.x,g.y,g.z),t=Date.now();
-  if(Math.abs(m-9.81)>13&&t-lastShake>1800&&!busy){lastShake=t;lanca(lastMode)}};
+  if(Math.abs(m-9.81)>13&&t-lastShake>1800&&!busy&&!document.querySelector('dialog[open]')){lastShake=t;lanca(lastMode)}};
 const shakeBtn=()=>{const b=document.querySelector('[data-act=shake]');b.setAttribute('aria-pressed',shakeOn);b.textContent=shakeOn?'📳 Abanar: ligado':'📳 Abanar para lançar'};
 async function setShake(on){
   if(on&&!('DeviceMotionEvent' in window)){res.textContent='Este aparelho não tem sensor de movimento.';on=false}
@@ -318,7 +349,7 @@ if(shakeOn&&'DeviceMotionEvent' in window&&typeof DeviceMotionEvent.requestPermi
 const chip=(p,extra='')=>{const n=M.n[p];return`<button class="${extra}${n&&n.m==='morte'?' dead':''}" data-act="ir" data-p="${p}">§ ${p}${n&&n.m?' '+MARK[n.m]:''}${n&&n.nm?' · '+esc(n.nm):''}</button>`};
 function render(){
   const b=BOOKS[BK],temFe=!!b.at.fe;
-  $('#titulo').textContent=b.t;$('#nomeTop').textContent=S.nome?'· '+S.nome:'';
+  $('#titulo').textContent=b.t;$('#btnPerfil').textContent='👤 '+perfil().n;$('#nomeTop').textContent=S.nome?'· '+S.nome:'';
   $('#livro').innerHTML=Object.entries(BOOKS).map(([id,x])=>`<option value="${id}"${id===BK?' selected':''}>${esc(x.t)}</option>`).join('');
   $('#btnFe').hidden=!temFe;$('#feModL').style.visibility=temFe?'':'hidden';$('#btns').classList.toggle('tres',!temFe);
   const nm=$('#nome');if(document.activeElement!==nm)nm.value=S.nome;
@@ -377,7 +408,7 @@ function renderMapa(){
     <div class="line" style="margin:0"><button class="pri" data-act="edOk">Guardar</button><button data-act="ir" data-p="${sel}">Ir para § ${sel}</button><button data-act="edX">Fechar</button></div></div>`}
   else $('#ed').innerHTML='';
 }
-function tab(t){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));put('fa-tab',t)}
+function tab(t){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));put(chave('fa-tab'),t)}
 const nums=s=>[...new Set((s.match(/\d+/g)||[]).map(Number).filter(n=>n>0))];
 const vaiPara=p=>{if(!p||p===S.par)return;act(()=>{liga(S.par,p);S.parH=[S.par,...S.parH.filter(x=>x!==S.par&&x!==p)].slice(0,60);S.par=p})};
 
@@ -425,24 +456,59 @@ document.addEventListener('click',e=>{
   else if(a==='exportar'){const data=JSON.stringify({app:'ficha-de-aventura',v:1,livro:BK,ficha:S,mapa:M,sugestoes:SUG},null,1);
     const u=URL.createObjectURL(new Blob([data],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=`aventura-${BK}-${new Date().toLocaleDateString('pt-PT').replace(/\//g,'-')}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#impMsg').textContent='Ficheiro exportado.'}
   else if(a==='importar')$('#impFile').click();
+  else if(a==='perfis'){if(!busy)abrePerfis()}
+  else if(a==='pfFechar')$('#dPerfis').close();
+  else if(a==='pfUsar'){mudaPerfil(b.dataset.id);$('#dPerfis').close();if(!get(chave('fa-ajuda'),0))abreAjuda()}
+  else if(a==='pfNomeAsk'){const x=PF.find(q=>q.id===b.dataset.id);$('#pfBox').innerHTML=`<form class="pform" id="pfMuda" data-id="${esc(x.id)}"><input maxlength="24" value="${esc(x.n)}" aria-label="Novo nome" autocomplete="off"><button class="pri">Guardar</button></form>`;$('#pfMuda input').focus()}
+  else if(a==='pfDelAsk'){const x=PF.find(q=>q.id===b.dataset.id);$('#pfBox').innerHTML=`<div class="confirm"><p>Apagar o perfil <b>${esc(x.n)}</b> com todas as partidas, mapas e notas? Isto não se pode desfazer.</p><div class="line" style="margin:0"><button class="pri" data-act="pfDel" data-id="${esc(x.id)}">Sim, apagar</button><button data-act="pfNao">Cancelar</button></div></div>`}
+  else if(a==='pfNao')$('#pfBox').innerHTML='';
+  else if(a==='pfDel')apagaPerfil(b.dataset.id);
+  else if(a==='ajuda')abreAjuda();
+  else if(a==='ajAnt'){ajI--;renderAjuda()}
+  else if(a==='ajSeg'){if(ajI<AJ.length-1){ajI++;renderAjuda()}else $('#dAjuda').close()}
+  else if(a==='ajFim')$('#dAjuda').close();
 });
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());
   if(o.app!=='ficha-de-aventura'||!BOOKS[o.livro]||!o.ficha||!o.ficha.hab)throw 0;
-  BK=o.livro;put(kS(),o.ficha);put(kM(),o.mapa||{n:{},e:[]});put(kG(),o.sugestoes||{});put('fa-livro',BK);carrega();render();$('#impMsg').textContent='Importado: '+BOOKS[BK].t+'.'}
+  BK=o.livro;put(kS(),o.ficha);put(kM(),o.mapa||{n:{},e:[]});put(kG(),o.sugestoes||{});put(chave('fa-livro'),BK);carrega();render();$('#impMsg').textContent='Importado: '+BOOKS[BK].t+'.'}
   catch(x){$('#impMsg').textContent='Este ficheiro não parece uma cópia desta ficha.'}e.target.value=''});
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='livro'){save();BK=t.value;put('fa-livro',BK);carrega();render()}
+  if(t.id==='livro'){if(busy){t.value=BK;return}save();BK=t.value;abre()}
   else if(t.dataset.ini){const k=t.dataset.ini,v=Math.max(0,parseInt(t.value)||0);act(()=>{S[k][0]=v;if(CAP[k])setSt(k,S[k][1]);addLog(`${NOME[k]} inicial passa a ${v}.`)})}
   else if(t.dataset.val){const k=t.dataset.val,i=+t.dataset.i,v=t.value===''?'':Math.max(0,parseInt(t.value)||0);act(()=>{S[k][i].v=v},`${S[k][i].n}: ${v===''?'sem valor':v+' moedas'}. Total: ${soma(k)-(+S[k][i].v||0)+(+v||0)} moedas.`)}
   else if(t.id==='nome')act(()=>{S.nome=t.value.trim()})});
 $('#notas').addEventListener('input',e=>{S.notas=e.target.value;save()});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
-  if(f.id==='parForm'){vaiPara(parseInt($('#parIn').value));$('#parIn').blur()}
+  if(f.id==='pfNovo'){const n=$('#pfNome').value.trim();if(!n)return;const id=Date.now().toString(36);PF.push({id,n});$('#pfNome').value='';mudaPerfil(id);$('#dPerfis').close();abreAjuda()}
+  else if(f.id==='pfMuda'){const n=f.querySelector('input').value.trim();if(!n)return;PF.find(q=>q.id===f.dataset.id).n=n;savePF();abrePerfis();render()}
+  else if(f.id==='parForm'){vaiPara(parseInt($('#parIn').value));$('#parIn').blur()}
   else if(f.id==='saiForm'){const s=nums($('#saiIn').value);act(()=>{const n=nd(S.par);n.v=1;n.s=s});$('#saiIn').blur()}
   else if(f.id==='addFoe'){const n=$('#fN').value.trim(),h=parseInt($('#fH').value),en=parseInt($('#fE').value);if(!n||!h||!en)return;act(()=>{S.inim.push({n,h,e:en});S.alvo=S.inim.length-1;S.ult=null;addLog(`Combate: ${n} (Perícia ${h}, Força ${en}).`)});f.reset()}
   else if(f.dataset.add){const k=f.dataset.add,v=f.querySelector('.nm').value.trim(),vi=f.querySelector('.val'),pv=vi&&vi.value!==''?Math.max(0,parseInt(vi.value)||0):'';if(!v)return;lembra(k,v);act(()=>{S[k].push({n:v,v:pv});addLog(`Acrescentou "${v}"${pv!==''?` (${pv} moedas)`:''}.`)},`Puseste ${v}${pv!==''?` (${pv} moedas)`:''}.`+(vi?` Total: ${soma(k)+(+pv||0)} moedas.`:''))}});
 
-carrega();nd(S.par).v=1;save();render();shakeBtn();tab(get('fa-tab','ficha'));
+// perfis
+function abre(){carrega();nd(S.par).v=1;save();render()}
+function mudaPerfil(id){save();PID=id;savePF();lerLivro();abre();tab(get(chave('fa-tab'),'ficha'));draw([6,6],[]);res.textContent='Toca num botão para lançar.'}
+function abrePerfis(){$('#pfBox').innerHTML='';$('#pfLista').innerHTML=PF.map(p=>`<div class="p"><button data-act="pfUsar" data-id="${esc(p.id)}" aria-current="${p.id===PID}">${esc(p.n)}</button><button data-act="pfNomeAsk" data-id="${esc(p.id)}" aria-label="Mudar o nome de ${esc(p.n)}">✎</button>${PF.length>1?`<button data-act="pfDelAsk" data-id="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">×</button>`:''}</div>`).join('');
+  if(!$('#dPerfis').open)$('#dPerfis').showModal()}
+function apagaPerfil(id){if(PF.length<2)return;PF=PF.filter(p=>p.id!==id);if(PID===id)mudaPerfil(PF[0].id);
+  const ks=['fa-livro','fa-tab','fa-ajuda'];for(const b in BOOKS)ks.push('fa-ficha-'+b,'fa-mapa-'+b,'fa-sug-'+b);
+  for(const k of ks)try{localStorage.removeItem(chave(k,id))}catch(e){}savePF();abrePerfis()}
+// ajuda: explica só a ferramenta e as regras gerais, sem texto dos livros
+let ajI=0;
+const AJ=[
+ ['Bem-vindo, aventureiro!',()=>`<p>Tu lês o livro e decides o caminho. Esta ficha faz de <b>lápis, papel e dados</b>.</p><p>Primeiro, escolhe o teu livro lá em cima, em <b>Livro</b>. Se ele não estiver na lista, escolhe "Outro livro da colecção".</p><p>Tudo se guarda sozinho. Se te enganares, carrega em <b>↶ Desfazer</b>.</p>`],
+ ['A tua personagem',()=>`<p>Os teus pontos já foram lançados com os dados:</p><ul><li><b>Perícia</b>: se lutas bem.</li><li><b>Força</b>: a tua vida. Se chegar a 0, a aventura acaba.</li><li><b>Sorte</b>: se és sortudo.</li>${BOOKS[BK].at.fe?'<li><b>Fé</b>: a tua coragem contra o mal.</li>':''}</ul><p>Quando o livro te mandar ganhar ou perder pontos, usa os botões <b>−</b> e <b>+</b>.</p>`],
+ ['Andar pelo livro',()=>`<p>O livro não se lê de seguida! No fim de cada parte, ele manda-te para um número.</p><ol><li>Escreve esse número ao lado do <b>§</b> e carrega em <b>Ir</b>.</li><li>Procura esse número no livro e continua a ler.</li></ol><p>Se houver vários caminhos, podes escrever todos em <b>Saídas deste §</b>. O <b>Mapa</b> lembra-te dos que ainda não experimentaste.</p>`],
+ ['Testar a Sorte',()=>`<p>Quando o livro pedir para testares a Sorte, carrega em <b>Testar a Sorte</b>.</p><p>Saem 2 dados. Se o total for <b>igual ou menor</b> do que a tua Sorte, tiveste sorte! A ficha faz a conta por ti.</p><p>Cada teste gasta 1 ponto de Sorte.</p>${BOOKS[BK].at.fe?'<p><b>Testar a Fé</b> é parecido, mas com 1 dado e sem gastar pontos.</p>':''}`],
+ ['Como se luta',()=>`<ol><li>Abre <b>Combate</b> e escreve o nome, a Perícia e a Força da criatura. Os números estão no livro.</li><li>Carrega em <b>Assalto</b>. Cada um lança 2 dados e soma a sua Perícia.</li><li>Quem tiver mais fere o outro, que perde 2 de Força. Se empatarem, ninguém se magoa.</li><li>Repete até um dos dois chegar a 0.</li></ol><p><b>Usar a Sorte</b> depois de um golpe pode ajudar, mas também pode correr mal!</p><p>Só podes <b>Fugir</b> quando o livro deixar.</p>`],
+ ['Mochila e mapa',()=>`<ul><li>Na <b>Mochila</b> guardas o que encontras. Se estiveres fraco, carrega em <b>Comer</b> para ganhar Força, mas nunca durante uma luta.</li><li>No <b>Mapa</b> vês por onde já passaste.</li><li>Nas <b>Notas</b> escreves pistas e números importantes.</li></ul><p>Se o livro disser uma coisa diferente, <b>o livro é que manda</b>.</p><p>Podes voltar a ver isto em <b>❔ Ajuda</b>. Boa aventura!</p>`]];
+function renderAjuda(){const u=ajI===AJ.length-1;$('#ajTxt').innerHTML=`<h2 id="ajT">${AJ[ajI][0]}</h2>${AJ[ajI][1]()}`;$('#ajP').innerHTML=AJ.map((_,i)=>`<i class="${i===ajI?'on':''}"></i>`).join('');
+  $('#ajAnt').style.visibility=ajI?'':'hidden';$('#ajFim').style.visibility=u?'hidden':'';$('#ajSeg').textContent=u?'Começar!':'Seguinte';$('#dAjuda').scrollTop=0}
+function abreAjuda(){ajI=0;renderAjuda();put(chave('fa-ajuda'),1);if(!$('#dAjuda').open)$('#dAjuda').showModal();$('#ajSeg').focus()}
+
+savePF();abre();shakeBtn();tab(get(chave('fa-tab'),'ficha'));
+if(PF.length>1)abrePerfis();else if(!get(chave('fa-ajuda'),0))abreAjuda();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
