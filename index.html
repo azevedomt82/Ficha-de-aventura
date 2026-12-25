@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Aventura"><meta name="theme-color" content="#4a0c18">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Cinzel:wght@700&family=IM+Fell+English+SC&family=Pirata+One&family=Alegreya:wght@400;600;700&family=Alegreya+SC:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Cinzel:wght@700&family=Grenze+Gotisch:wght@600&family=IM+Fell+English+SC&family=Pirata+One&family=Alegreya:wght@400;600;700&family=Alegreya+SC:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* Ficha de Aventura — folha de aventura gótica: vinho #4a0c18, osso #efe6d8, sangue #c4142f.
    Pirata One nos títulos, Alegreya no texto. Bandeja de dados no topo, um separador de cada vez. */
@@ -26,6 +26,10 @@
 --red:light-dark(#a83f14,#f58a4e);--pri:#b8481a;--wine:#3a1d13;--bone:#fbe3bd;--sub:#dfbfa6;--t1:#d9632a;--t2:#4a1a0c;--tit:"IM Fell English SC",Georgia,serif;--titw:400;--titc:#f5c25c;
 --par:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='92' fill='none' stroke='%23ffb27a' stroke-opacity='.13' stroke-width='2'%3E%3Cpath d='M0 1h220M0 47h220M70 1v46M170 47v45'/%3E%3Cpath stroke-width='1' d='M80 18q50-8 100 2t40-2M0 30q30 6 60 0M10 66q60 10 150 0M180 76q20 5 40 0'/%3E%3Cg fill='%23ffb27a' fill-opacity='.16' stroke='none'%3E%3Ccircle cx='62' cy='12' r='2.5'/%3E%3Ccircle cx='62' cy='36' r='2.5'/%3E%3Ccircle cx='78' cy='12' r='2.5'/%3E%3Ccircle cx='78' cy='36' r='2.5'/%3E%3Ccircle cx='162' cy='58' r='2.5'/%3E%3Ccircle cx='162' cy='82' r='2.5'/%3E%3Ccircle cx='178' cy='58' r='2.5'/%3E%3Ccircle cx='178' cy='82' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
 --d1:#fff6e2;--d2:#f1d399;--d3:#a87b35;--pip:#3a1d13;--f1:#38506b;--f2:#16222f;--f3:#0a1118;--fpip:#ffd08a}
+:root[data-livro=cidade-dos-ladroes]{--bg:light-dark(#f0eaf1,#120e14);--card:light-dark(#fdfafd,#201826);--ink:light-dark(#251a2b,#efe6f0);--mut:light-dark(#66566e,#ac9bb4);--line:light-dark(#d9cbde,#3d2f47);
+--red:light-dark(#6f3f80,#cb9bdc);--pri:#76478a;--wine:#17251a;--bone:#f6dfc2;--sub:#b9c9b2;--t1:#7d5290;--t2:#23132b;--tit:"Grenze Gotisch",Georgia,serif;--titw:600;--titc:#f6bd80;
+--par:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' fill='none' stroke='%239ec08c' stroke-opacity='.15' stroke-width='2'%3E%3Cpath d='M0 119h14V82l14-18 14 18v37h16V94h30v25h10V60h-5l15-34 15 34h-5v59h14V88l20-16 20 16v31h12V70h6v-8h8v8h6v49h32'/%3E%3Cpath d='M24 92h8v10h-8zM109 74h8v12h-8zM168 96h8v10h-8z' fill='%23f6bd80' fill-opacity='.14'/%3E%3C/svg%3E");
+--d1:#fdf5e4;--d2:#e6d3ad;--d3:#97804f;--pip:#17251a;--f1:#8a5c9c;--f2:#46275a;--f3:#251231;--fpip:#fbe6c6}
 :root[data-livro=masmorra-infernal]{--bg:light-dark(#eceaf1,#0f0d20);--card:light-dark(#fbfafd,#1a1733);--ink:light-dark(#1b1833,#ebe6f2);--mut:light-dark(#5b5674,#a7a1c4);--line:light-dark(#cfcbdd,#332e57);
 --red:light-dark(#2f6b3c,#8cc394);--pri:#39774a;--wine:#231d56;--bone:#f7dcb8;--sub:#cfc6e6;--t1:#4b3f9c;--t2:#120e30;--tit:Cinzel,Georgia,serif;--titw:700;--titc:#f6bd80;
 --par:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='64' fill='none' stroke='%23a89cf0' stroke-opacity='.13' stroke-width='2'%3E%3Cpath d='M0 1h96M0 33h96M20 1v32M70 1v32M44 33v32M92 33v32'/%3E%3C/svg%3E");
@@ -280,6 +284,8 @@ const BOOKS={
   'maldicao-vampiro':{t:'A Maldição do Vampiro',at:{hab:[1,6],ene:[2,12],sor:[1,6],fe:[1,3]},prov:10,equip:['Espada','Armadura de couro','Escudo','Mochila','Lanterna']},
   'masmorra-infernal':{t:'A Masmorra Infernal',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:10,equip:['Espada','Armadura de couro','Escudo','Mochila'],
     pocoes:true,listas:['equip','tesouro'],cor:'#231d56',termos:{ronda:'Ronda de Ataque',prov:'Mantimentos',equip:'Inventário',tesouro:'Tesouros'}},
+  'cidade-dos-ladroes':{t:'A Cidade dos Ladrões',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:10,equip:['Espada','Armadura de couro','Escudo','Mochila'],
+    pocoes:true,doses:1,listas:['equip','tesouro'],cor:'#17251a',termos:{ronda:'Ronda de Ataque',prov:'Mantimentos',equip:'Inventário',tesouro:'Tesouros'}},
   'porto-do-perigo':{t:'O Porto do Perigo',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:0,equip:['Espada','Armadura de couro','Mochila'],
     pocoes:true,doses:1,listas:['equip','tesouro'],cor:'#3a1d13',termos:{ronda:'Ronda de Ataque',prov:'Mantimentos',equip:'Inventário',tesouro:'Tesouros'}},
   'mansao-diabolica':{t:'A Mansão Diabólica',at:{hab:[1,6],ene:[2,12],sor:[1,6],med:[1,6]},parte:(k,v)=>k==='hab'?v-3:k==='med'?0:v,prov:0,equip:[],
