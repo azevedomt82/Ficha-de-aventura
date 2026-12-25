@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Aventura"><meta name="theme-color" content="#4a0c18">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Cinzel:wght@700&family=Pirata+One&family=Alegreya:wght@400;600;700&family=Alegreya+SC:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Cinzel:wght@700&family=IM+Fell+English+SC&family=Pirata+One&family=Alegreya:wght@400;600;700&family=Alegreya+SC:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* Ficha de Aventura — folha de aventura gótica: vinho #4a0c18, osso #efe6d8, sangue #c4142f.
    Pirata One nos títulos, Alegreya no texto. Bandeja de dados no topo, um separador de cada vez. */
@@ -22,6 +22,10 @@
 --red:light-dark(#0a6280,#5fbcda);--pri:#0a6c8c;--wine:#0a171d;--bone:#f6dcc0;--sub:#a9c3cb;--t1:#0d6a89;--t2:#031a23;--tit:Almendra,Georgia,serif;--titw:700;--titc:#f6bd80;
 --par:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='130' fill='none' stroke='%237fb9c9' stroke-opacity='.11' stroke-width='2'%3E%3Cpath id='j' d='M14 60V32a14 14 0 0 1 28 0v28zM28 18v42M14 38h28'/%3E%3Cpath d='M89 125V97a14 14 0 0 1 28 0v28z' fill='%23f09a35' fill-opacity='.13'/%3E%3Cpath d='M103 83v42M89 103h28'/%3E%3C/svg%3E");
 --d1:#fbf3e4;--d2:#d9cfb6;--d3:#8b8066;--pip:#0a171d;--f1:#2f6a4a;--f2:#10301f;--f3:#071a10;--fpip:#ff9a7d}
+:root[data-livro=porto-do-perigo]{--bg:light-dark(#f4e8da,#170d08);--card:light-dark(#fffaf3,#271811);--ink:light-dark(#2b1710,#f5e6d6);--mut:light-dark(#75574a,#bb9d8c);--line:light-dark(#e2cdb8,#46301f);
+--red:light-dark(#a83f14,#f58a4e);--pri:#b8481a;--wine:#3a1d13;--bone:#fbe3bd;--sub:#dfbfa6;--t1:#d9632a;--t2:#4a1a0c;--tit:"IM Fell English SC",Georgia,serif;--titw:400;--titc:#f5c25c;
+--par:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='92' fill='none' stroke='%23ffb27a' stroke-opacity='.13' stroke-width='2'%3E%3Cpath d='M0 1h220M0 47h220M70 1v46M170 47v45'/%3E%3Cpath stroke-width='1' d='M80 18q50-8 100 2t40-2M0 30q30 6 60 0M10 66q60 10 150 0M180 76q20 5 40 0'/%3E%3Cg fill='%23ffb27a' fill-opacity='.16' stroke='none'%3E%3Ccircle cx='62' cy='12' r='2.5'/%3E%3Ccircle cx='62' cy='36' r='2.5'/%3E%3Ccircle cx='78' cy='12' r='2.5'/%3E%3Ccircle cx='78' cy='36' r='2.5'/%3E%3Ccircle cx='162' cy='58' r='2.5'/%3E%3Ccircle cx='162' cy='82' r='2.5'/%3E%3Ccircle cx='178' cy='58' r='2.5'/%3E%3Ccircle cx='178' cy='82' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+--d1:#fff6e2;--d2:#f1d399;--d3:#a87b35;--pip:#3a1d13;--f1:#38506b;--f2:#16222f;--f3:#0a1118;--fpip:#ffd08a}
 :root[data-livro=masmorra-infernal]{--bg:light-dark(#eceaf1,#0f0d20);--card:light-dark(#fbfafd,#1a1733);--ink:light-dark(#1b1833,#ebe6f2);--mut:light-dark(#5b5674,#a7a1c4);--line:light-dark(#cfcbdd,#332e57);
 --red:light-dark(#2f6b3c,#8cc394);--pri:#39774a;--wine:#231d56;--bone:#f7dcb8;--sub:#cfc6e6;--t1:#4b3f9c;--t2:#120e30;--tit:Cinzel,Georgia,serif;--titw:700;--titc:#f6bd80;
 --par:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='64' fill='none' stroke='%23a89cf0' stroke-opacity='.13' stroke-width='2'%3E%3Cpath d='M0 1h96M0 33h96M20 1v32M70 1v32M44 33v32M92 33v32'/%3E%3C/svg%3E");
@@ -276,6 +280,8 @@ const BOOKS={
   'maldicao-vampiro':{t:'A Maldição do Vampiro',at:{hab:[1,6],ene:[2,12],sor:[1,6],fe:[1,3]},prov:10,equip:['Espada','Armadura de couro','Escudo','Mochila','Lanterna']},
   'masmorra-infernal':{t:'A Masmorra Infernal',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:10,equip:['Espada','Armadura de couro','Escudo','Mochila'],
     pocoes:true,listas:['equip','tesouro'],cor:'#231d56',termos:{ronda:'Ronda de Ataque',prov:'Mantimentos',equip:'Inventário',tesouro:'Tesouros'}},
+  'porto-do-perigo':{t:'O Porto do Perigo',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:0,equip:['Espada','Armadura de couro','Mochila'],
+    pocoes:true,doses:1,listas:['equip','tesouro'],cor:'#3a1d13',termos:{ronda:'Ronda de Ataque',prov:'Mantimentos',equip:'Inventário',tesouro:'Tesouros'}},
   'mansao-diabolica':{t:'A Mansão Diabólica',at:{hab:[1,6],ene:[2,12],sor:[1,6],med:[1,6]},parte:(k,v)=>k==='hab'?v-3:k==='med'?0:v,prov:0,equip:[],
     armas:true,semOuro:true,semProv:true,listas:['equip'],cor:'#0a171d',termos:{ronda:'Ronda de Ataque'}},
   'generico':{t:'Outro livro da colecção',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:10,equip:['Espada','Armadura de couro','Lanterna']}
@@ -284,6 +290,7 @@ const NOME={hab:'Perícia',ene:'Força',sor:'Sorte',fe:'Fé',med:'Medo'}, CAP={h
 // Termos que mudam de edição para edição; cada livro pode trocar os seus em "termos".
 const TERMOS={ronda:'Assalto',prov:'Provisões',equip:'Equipamento',tesouro:'Tesouro e objectos mágicos'};
 const T=k=>(BOOKS[BK].termos||{})[k]||TERMOS[k];
+const DOSES=()=>BOOKS[BK].doses||2;
 const POC={hab:'Poção de Perícia',ene:'Poção de Força',sor:'Poção de Sorte'};
 const LISTS=[['equip','Equipamento','Ex.: corda',1],['tesouro','Tesouro e objectos mágicos','Ex.: anel de prata',1],['feit','Feitiços','Ex.: feitiço de luz',0],['aflic','Aflições','Ex.: maldição',0]];
 const item=x=>typeof x==='string'?{n:x,v:''}:x;
@@ -312,9 +319,9 @@ const morto=()=>S.ene[1]<=0||!!(S.med&&S.med[0]>0&&S.med[1]>=S.med[0]);
 const pontos=k=>S[k][1]===S[k][0]?''+S[k][0]:`${S[k][1]} (${k==='med'?'máximo':'inicial'} ${S[k][0]})`;
 const intro=()=>addLog('Nova personagem — '+STATS().map(k=>`${NOME[k]} ${pontos(k)}`).join(', ')+'.');
 function novo(nome=''){const b=BOOKS[BK],s={nome,prov:b.prov,ouro:0,equip:b.equip.map(item),tesouro:[],feit:[],aflic:[],notas:'',par:1,parH:[],log:[],inim:[],alvo:0,ult:null};
-  if(b.pocoes)s.poc={t:'',n:2};if(b.armas)s.arma=null;
+  if(b.pocoes)s.poc={t:'',n:DOSES()};if(b.armas)s.arma=null;
   for(const k in b.at){const[n,a]=b.at[k];let v=a;for(let i=0;i<n;i++)v+=d6();s[k]=[v,b.parte?b.parte(k,v):v]}return s}
-function carrega(){S=get(kS(),null);if(!S||!S.hab){S=novo();intro()}for(const k of STATS())if(!S[k])S[k]=[0,0];if(BOOKS[BK].pocoes&&!S.poc)S.poc={t:'',n:2};for(const[k]of LISTS)S[k]=(S[k]||[]).map(item);
+function carrega(){S=get(kS(),null);if(!S||!S.hab){S=novo();intro()}for(const k of STATS())if(!S[k])S[k]=[0,0];if(BOOKS[BK].pocoes&&!S.poc)S.poc={t:'',n:DOSES()};for(const[k]of LISTS)S[k]=(S[k]||[]).map(item);
   M=get(kM(),null)||{n:{},e:[]};SUG=get(kG(),{});H.length=0;sel=null;parAll=false;
   for(const[k]of LISTS)(S[k]||[]).forEach(x=>{if(!(SUG[k]||[]).includes(x.n))lembra(k,x.n)})}
 const save=()=>{put(kS(),S);put(kM(),M);put(chave('fa-livro'),BK)};
@@ -412,7 +419,7 @@ function render(){
   $('#counts').hidden=!!(b.semProv&&b.semOuro);
   $('#arma').innerHTML=!b.armas?'':S.arma?`<div class="cnt"><div class="lb">Arma</div><div style="font-size:22px;font-weight:700;overflow-wrap:anywhere">${esc(S.arma.n)}</div><div class="note">+${S.arma.b} de Perícia${S.arma.ap<S.arma.b?` (só contaram ${S.arma.ap}: chegaste ao valor inicial)`:''}</div><button data-act="largar">Largar a arma (−${S.arma.ap} de Perícia)</button></div>`
     :`<div class="cnt"><div class="lb">Arma</div><div class="note">Estás sem arma. Quando encontrares uma, escreve os pontos de Perícia que o livro indicar.</div><form class="pform" id="fArma" style="margin:0"><input id="arN" placeholder="Ex.: punhal" aria-label="Nome da arma"><input id="arB" class="val" style="width:84px;flex:none" type="number" inputmode="numeric" min="0" placeholder="+" aria-label="Pontos de Perícia da arma"><button class="pri">Pegar</button></form></div>`;
-  $('#pocao').innerHTML=!S.poc?'':!S.poc.t?`<div class="cnt"><div class="lb">Poção mágica</div><div class="note">Escolhe uma. Dá para beber duas vezes, em qualquer momento.</div>${Object.entries({hab:'repõe a Perícia inicial',ene:'repõe a Força inicial',sor:'repõe a Sorte e sobe o valor inicial em 1'}).map(([k,x])=>`<button class="esc" data-act="pocEsc" data-k="${k}"><b>${POC[k]}</b><br><small>${x}</small></button>`).join('')}</div>`
+  $('#pocao').innerHTML=!S.poc?'':!S.poc.t?`<div class="cnt"><div class="lb">Poção mágica</div><div class="note">Escolhe uma. ${DOSES()===1?'Só dá para beber uma vez':'Dá para beber duas vezes'}, em qualquer momento.</div>${Object.entries({hab:'repõe a Perícia inicial',ene:'repõe a Força inicial',sor:'repõe a Sorte e sobe o valor inicial em 1'}).map(([k,x])=>`<button class="esc" data-act="pocEsc" data-k="${k}"><b>${POC[k]}</b><br><small>${x}</small></button>`).join('')}</div>`
     :`<div class="cnt"><div class="lb">${POC[S.poc.t]}</div><div class="v">${S.poc.n}</div><div class="note" style="text-align:center">${S.poc.n===1?'dose':'doses'}</div><button class="pri" data-act="beber"${S.poc.n?'':' disabled'}>${S.poc.n?'Beber':'Frasco vazio'}</button></div>`;
   $('#lists').innerHTML=LISTS.filter(l=>!b.listas||b.listas.includes(l[0])||S[l[0]].length).map(([k,t0,phd,val])=>[k,TERMOS[k]?T(k):t0,phd,val&&!b.semOuro]).map(([k,t,phd,val])=>`<div class="lst"><h3>${t}${val?`<span class="tot">Total: ${soma(k)} moedas</span>`:''}</h3><ul>${S[k].map((x,i)=>`<li><span>${esc(x.n)}</span>${val?`<input class="val" type="number" inputmode="numeric" min="0" data-val="${k}" data-i="${i}" value="${esc(x.v)}" placeholder="Moedas" aria-label="Valor de ${esc(x.n)}">`:''}<button data-act="rm" data-k="${k}" data-i="${i}" aria-label="Remover ${esc(x.n)}">×</button></li>`).join('')||'<li class="empty">Nada por agora.</li>'}</ul>
     <form data-add="${k}"><input class="nm" list="dl-${k}" placeholder="${phd}" aria-label="Acrescentar a ${t}">${val?'<input class="val" type="number" inputmode="numeric" min="0" placeholder="Moedas" aria-label="Valor em moedas de ouro">':''}<button>Pôr</button></form>
@@ -458,7 +465,7 @@ document.addEventListener('click',e=>{
   else if(a==='cnt')act(()=>{S[k]=Math.max(0,S[k]+d)})
   else if(a==='comer'){if(S.prov<=0){toast('Já não tens '+T('prov').toLowerCase()+'.');return}const cheio=S.ene[1]>=S.ene[0];act(()=>{S.prov--;const o=S.ene[1];setSt('ene',o+4);addLog(`Comeu uma refeição: Força ${o} → ${S.ene[1]}.`)},`Comeste uma refeição (restam ${S.prov-1}).`+(cheio?` A Força já estava no máximo (${S.ene[0]}).`:''))}
   else if(a==='largar'){const w=S.arma;act(()=>{S.arma=null;setSt('hab',S.hab[1]-w.ap);addLog(`Largou ${w.n}: Perícia ${S.hab[1]}.`)},`Largaste ${w.n}.`)}
-  else if(a==='pocEsc')act(()=>{S.poc={t:k,n:2};addLog(`Escolheu a ${POC[k]}.`)},`Escolheste a ${POC[k]}: 2 doses.`)
+  else if(a==='pocEsc')act(()=>{S.poc={t:k,n:DOSES()};addLog(`Escolheu a ${POC[k]}.`)},`Escolheste a ${POC[k]}: ${DOSES()===1?'1 dose':DOSES()+' doses'}.`)
   else if(a==='beber'){if(!S.poc||!S.poc.t||!S.poc.n)return;const x=S.poc.t,q=S.poc.n-1,ini=S[x][0]+(x==='sor'?1:0);
     act(()=>{S.poc.n=q;S[x]=[ini,Math.max(ini,S[x][1])];addLog(`Bebeu a ${POC[x]}: ${NOME[x]} ${ini}.`)},`Bebeste a ${POC[x]} (${q?'resta 1 dose':'acabou'}).`+(x==='sor'?` Sorte inicial: ${ini}.`:''))}
   else if(a==='rm'){const x=S[k][i],val=LISTS.find(l=>l[0]===k)[3]&&!BOOKS[BK].semOuro;act(()=>{addLog(`Retirou "${x.n}".`);S[k].splice(i,1)},`Retiraste ${x.n}.`+(val?` Total: ${soma(k)-(+x.v||0)} moedas.`:''))}
@@ -541,7 +548,7 @@ const AJ=[
  ['Andar pelo livro',()=>`<p>O livro não se lê de seguida! No fim de cada parte, ele manda-te para um número.</p><ol><li>Escreve esse número ao lado do <b>§</b> e carrega em <b>Ir</b>.</li><li>Procura esse número no livro e continua a ler.</li></ol><p>Se houver vários caminhos, podes escrever todos em <b>Saídas deste §</b>. O <b>Mapa</b> lembra-te dos que ainda não experimentaste.</p>`],
  ['Testar a Sorte',()=>`<p>Quando o livro pedir para testares a Sorte, carrega em <b>Testar a Sorte</b>.</p><p>Saem 2 dados. Se o total for <b>igual ou menor</b> do que a tua Sorte, tiveste sorte! A ficha faz a conta por ti.</p><p>Cada teste gasta 1 ponto de Sorte.</p>${BOOKS[BK].at.fe?'<p><b>Testar a Fé</b> é parecido, mas com 1 dado e sem gastar pontos.</p>':''}`],
  ['Como se luta',()=>`<ol><li>Abre <b>Combate</b> e escreve o nome, a Perícia e a Força da criatura. Os números estão no livro.</li><li>Carrega em <b>${T('ronda')}</b>. Cada um lança 2 dados e soma a sua Perícia.</li><li>Quem tiver mais fere o outro, que perde 2 de Força. Se empatarem, ninguém se magoa.</li><li>Repete até um dos dois chegar a 0.</li></ol><p><b>Usar a Sorte</b> depois de um golpe pode ajudar, mas também pode correr mal!</p><p>Só podes <b>Fugir</b> quando o livro deixar.</p>`],
- ['Mochila e mapa',()=>`<ul><li>Na <b>Mochila</b> guardas o que encontras.${BOOKS[BK].semProv?' Se o livro te der comida ou descanso, soma a Força no separador <b>Personagem</b>.':' Se estiveres fraco, carrega em <b>Comer</b> para ganhar Força, mas nunca durante uma luta.'}</li>${BOOKS[BK].pocoes?'<li>Escolhe também a tua <b>poção mágica</b>. Só dá para beber duas vezes, por isso guarda-a para quando precisares.</li>':''}<li>No <b>Mapa</b> vês por onde já passaste.</li><li>Nas <b>Notas</b> escreves pistas e números importantes.</li></ul><p>Se o livro disser uma coisa diferente, <b>o livro é que manda</b>.</p><p>Podes voltar a ver isto em <b>❔ Ajuda</b>. Boa aventura!</p>`]];
+ ['Mochila e mapa',()=>`<ul><li>Na <b>Mochila</b> guardas o que encontras.${BOOKS[BK].semProv?' Se o livro te der comida ou descanso, soma a Força no separador <b>Personagem</b>.':' Se estiveres fraco, carrega em <b>Comer</b> para ganhar Força, mas nunca durante uma luta.'}</li>${BOOKS[BK].pocoes?`<li>Escolhe também a tua <b>poção mágica</b>. Só dá para beber ${DOSES()===1?'uma vez':'duas vezes'}, por isso guarda-a para quando precisares.</li>`:''}<li>No <b>Mapa</b> vês por onde já passaste.</li><li>Nas <b>Notas</b> escreves pistas e números importantes.</li></ul><p>Se o livro disser uma coisa diferente, <b>o livro é que manda</b>.</p><p>Podes voltar a ver isto em <b>❔ Ajuda</b>. Boa aventura!</p>`]];
 function renderAjuda(){const u=ajI===AJ.length-1;$('#ajTxt').innerHTML=`<h2 id="ajT">${AJ[ajI][0]}</h2>${AJ[ajI][1]()}`;$('#ajP').innerHTML=AJ.map((_,i)=>`<i class="${i===ajI?'on':''}"></i>`).join('');
   $('#ajAnt').style.visibility=ajI?'':'hidden';$('#ajFim').style.visibility=u?'hidden':'';$('#ajSeg').textContent=u?'Começar!':'Seguinte';$('#dAjuda').scrollTop=0}
 function abreAjuda(){ajI=0;renderAjuda();put(chave('fa-ajuda'),1);if(!$('#dAjuda').open)$('#dAjuda').showModal();$('#ajSeg').focus()}
