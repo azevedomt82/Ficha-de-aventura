@@ -27,6 +27,7 @@ No `index.html`, junta uma entrada ao objecto `BOOKS`:
 
 ```js
 'id-do-livro': {
+  n: 9, // número na colecção; ordena a lista
   t: 'Título do livro',
   at: { hab: [1, 6], ene: [2, 12], sor: [1, 6] }, // [n.º de dados, soma]; junta fe: [1, 3] para Fé ou med: [1, 6] para Medo
   prov: 10,

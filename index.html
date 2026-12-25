@@ -281,14 +281,14 @@ dialog h2{margin-top:0}dialog p{margin:0 0 10px}dialog ul,dialog ol{margin:0 0 1
 /* Livros: para acrescentar outro, junta uma entrada aqui.
    at: atributos [número de dados, soma]; cap: atributos que não passam do inicial. */
 const BOOKS={
-  'maldicao-vampiro':{t:'A Maldição do Vampiro',at:{hab:[1,6],ene:[2,12],sor:[1,6],fe:[1,3]},prov:10,equip:['Espada','Armadura de couro','Escudo','Mochila','Lanterna']},
-  'masmorra-infernal':{t:'A Masmorra Infernal',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:10,equip:['Espada','Armadura de couro','Escudo','Mochila'],
+  'maldicao-vampiro':{n:8,t:'A Maldição do Vampiro',at:{hab:[1,6],ene:[2,12],sor:[1,6],fe:[1,3]},prov:10,equip:['Espada','Armadura de couro','Escudo','Mochila','Lanterna']},
+  'masmorra-infernal':{n:2,t:'A Masmorra Infernal',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:10,equip:['Espada','Armadura de couro','Escudo','Mochila'],
     pocoes:true,listas:['equip','tesouro'],cor:'#231d56',termos:{ronda:'Ronda de Ataque',prov:'Mantimentos',equip:'Inventário',tesouro:'Tesouros'}},
-  'cidade-dos-ladroes':{t:'A Cidade dos Ladrões',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:10,equip:['Espada','Armadura de couro','Escudo','Mochila'],
+  'cidade-dos-ladroes':{n:3,t:'A Cidade dos Ladrões',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:10,equip:['Espada','Armadura de couro','Escudo','Mochila'],
     pocoes:true,doses:1,listas:['equip','tesouro'],cor:'#17251a',termos:{ronda:'Ronda de Ataque',prov:'Mantimentos',equip:'Inventário',tesouro:'Tesouros'}},
-  'porto-do-perigo':{t:'O Porto do Perigo',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:0,equip:['Espada','Armadura de couro','Mochila'],
+  'porto-do-perigo':{n:6,t:'O Porto do Perigo',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:0,equip:['Espada','Armadura de couro','Mochila'],
     pocoes:true,doses:1,listas:['equip','tesouro'],cor:'#3a1d13',termos:{ronda:'Ronda de Ataque',prov:'Mantimentos',equip:'Inventário',tesouro:'Tesouros'}},
-  'mansao-diabolica':{t:'A Mansão Diabólica',at:{hab:[1,6],ene:[2,12],sor:[1,6],med:[1,6]},parte:(k,v)=>k==='hab'?v-3:k==='med'?0:v,prov:0,equip:[],
+  'mansao-diabolica':{n:7,t:'A Mansão Diabólica',at:{hab:[1,6],ene:[2,12],sor:[1,6],med:[1,6]},parte:(k,v)=>k==='hab'?v-3:k==='med'?0:v,prov:0,equip:[],
     armas:true,semOuro:true,semProv:true,listas:['equip'],cor:'#0a171d',termos:{ronda:'Ronda de Ataque'}},
   'generico':{t:'Outro livro da colecção',at:{hab:[1,6],ene:[2,12],sor:[1,6]},prov:10,equip:['Espada','Armadura de couro','Lanterna']}
 };
@@ -392,7 +392,7 @@ function render(){
   $('#titulo').textContent=b.t;document.documentElement.dataset.livro=BK;$('meta[name=theme-color]').content=b.cor||'#4a0c18';$('#btnRonda').textContent=T('ronda');$('#cbNota').textContent=T('ronda');
   $('#pocAviso').innerHTML=S.poc&&!S.poc.t?'<div class="confirm" style="margin:0 0 14px"><p style="margin:0 0 10px">Ainda não escolheste a tua <b>poção mágica</b>.</p><button class="pri" data-tab="mochila">Escolher na Mochila</button></div>':'';
   $('#btnPerfil').textContent='👤 '+perfil().n;$('#nomeTop').textContent=S.nome?'· '+S.nome:'';
-  $('#livro').innerHTML=Object.entries(BOOKS).map(([id,x])=>`<option value="${id}"${id===BK?' selected':''}>${esc(x.t)}</option>`).join('');
+  $('#livro').innerHTML=Object.entries(BOOKS).sort((x,y)=>(x[1].n||99)-(y[1].n||99)).map(([id,x])=>`<option value="${id}"${id===BK?' selected':''}>${x.n?x.n+' · ':''}${esc(x.t)}</option>`).join('');
   $('#btnFe').hidden=!temFe;$('#feModL').style.display=temFe?'':'none';$('#btns').classList.toggle('tres',!temFe);
   const nm=$('#nome');if(document.activeElement!==nm)nm.value=S.nome;
   $('#stats').innerHTML=STATS().map(k=>{const[i,c]=S[k];return`<div class="st"><div class="lb">${NOME[k]}</div><div class="v">${c}</div>
