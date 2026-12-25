@@ -182,19 +182,17 @@ h3{font-family:"Alegreya SC";font-size:19px;margin:18px 0 8px}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
 .vs .big{font-family:"Alegreya SC";font-size:42px;font-weight:700;line-height:1}
 .vs .who{font-size:15px;color:var(--mut)}
-.fight{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fight{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+#cbBox{scroll-margin:76px 0 20px}#cbTray{gap:12px;padding:14px 8px;min-height:104px}#cbTray .die.foe:not(.foe+.foe){margin-left:10px}
+#cbRes{margin:8px 0;min-height:2em}#cbRes .ok{color:light-dark(#1f7a3a,#8fe3a4)}#cbRes .ko{color:light-dark(#b3162c,#ff9aa8)}#cbRes .rolling{color:var(--mut)}
+.novoI{margin:4px 0 14px}.novoI summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--red)}.novoI summary::before{content:"+";font-size:24px;width:26px}.novoI[open] summary::before{content:"−"}
 .last{min-height:1.5em;text-align:center;font-weight:600;margin:10px 0}
 @media(max-width:520px){.add{grid-template-columns:1fr 1fr}.add .nmf{grid-column:1/-1}.add button{grid-column:1/-1}}
 </style>
 <section class="panel" id="p-combate" hidden>
   <h2>Combate</h2>
-  <form class="add" id="addFoe">
-    <label class="nmf">Criatura<input id="fN" placeholder="Ex.: Lobo" required></label>
-    <label>Perícia<input id="fH" type="number" inputmode="numeric" required></label>
-    <label>Força<input id="fE" type="number" inputmode="numeric" required></label>
-    <button class="pri">Adicionar</button>
-  </form>
   <div class="vs" id="vs"></div>
+  <div id="cbBox"><div class="tray" id="cbTray" aria-live="polite"></div><div class="res" id="cbRes"></div></div>
   <div class="fight">
     <button class="pri" data-act="assalto" id="btnRonda">Assalto</button>
     <button data-act="sorteCb">Usar a Sorte</button>
@@ -202,6 +200,14 @@ h3{font-family:"Alegreya SC";font-size:19px;margin:18px 0 8px}
   </div>
   <div class="last" id="last"></div>
   <div class="foes" id="foes"></div>
+  <details class="novoI" id="detI" open><summary>Adicionar criatura</summary>
+  <form class="add" id="addFoe">
+    <label class="nmf">Criatura<input id="fN" placeholder="Ex.: Lobo" required></label>
+    <label>Perícia<input id="fH" type="number" inputmode="numeric" required></label>
+    <label>Força<input id="fE" type="number" inputmode="numeric" required></label>
+    <button class="pri">Adicionar</button>
+  </form>
+  </details>
   <p class="note"><b id="cbNota"></b>: 2 dados + Perícia de cada lado; quem tiver mais fere o outro em 2 de Força. Depois de um ferimento <span id="cbFuga">(também ao fugir) </span>podes usar a Sorte uma vez: se feriste e tiveres sorte, tira mais 2 (azar: só 1); se fores ferido e tiveres sorte, só perdes 1 (azar: perdes 3).</p>
 </section>
 
@@ -417,7 +423,8 @@ const act=(fn,pre='')=>{H.push(JSON.stringify({S,M}));if(H.length>40)H.shift();c
 
 // dados
 const face=(n,foe,sm)=>`<div class="die${foe?' foe':''}${sm?' small':''}" role="img" aria-label="${n}">`+[...Array(9)].map((_,i)=>`<i class="${PIP[n].includes(i)?'on':''}"></i>`).join('')+'</div>';
-let tray=$('#tray'),res=$('#res'); // a criação de personagem usa a sua própria bandeja
+let tray=$('#tray'),res=$('#res'); // o combate e a criação de personagem têm bandeja própria
+const bandeja=q=>{tray=$(q==='cb'?'#cbTray':'#tray');res=$(q==='cb'?'#cbRes':'#res');if(q==='cb'&&!document.querySelector('dialog[open]'))$('#cbBox').scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let busy=false,rollT=null,lastMode='r2';
 const draw=(m,f)=>{const sm=m.length+f.length>2;tray.innerHTML=m.map(n=>face(n,0,sm)).join('')+f.map(n=>face(n,1,sm)).join('')};
@@ -437,7 +444,7 @@ const show=(mine,foes,html,done)=>{cancelAnimationFrame(rollT);const all=[...min
   rollT=requestAnimationFrame(frame)};
 draw([6,6],[]);
 const testeSorte=()=>{const a=d6(),b=d6(),t=a+b;return{a,b,t,ok:t<=S.sor[1]}};
-function lanca(mode,mod=null){if(mode==='fe'&&mod===null){if(!busy&&S.fe)abreFe();return}if(busy)return;lastMode=mode;
+function lanca(mode,mod=null){if(mode==='fe'&&mod===null){if(!busy&&S.fe)abreFe();return}if(busy)return;bandeja();lastMode=mode;
   if(mode==='r1'){const n=d6();show([n],[],`<b>${n}</b>`,()=>act(()=>addLog('Lançou 1 dado: '+n)))}
   else if(mode==='r2'){const x=d6(),y=d6();show([x,y],[],`${x} + ${y} = <b>${x+y}</b>`,()=>act(()=>addLog(`Lançou 2 dados: ${x}+${y} = ${x+y}`)))}
   else if(mode==='sorte'){const r=testeSorte(),sv=S.sor[1];
@@ -453,12 +460,12 @@ function abreFe(){feM=0;$('#feTua').textContent=S.fe[1];feMostra();$('#dFe').sho
 // abanar
 let shakeOn=get('fa-abanar',false),lastShake=0;
 const onMotion=e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;const m=Math.hypot(g.x,g.y,g.z),t=Date.now();
-  if(Math.abs(m-9.81)>13&&t-lastShake>1800&&!busy){const D=document.querySelector('dialog[open]'),c=D&&D.querySelector('[data-act=crLanca],[data-act=feVai]');if(D&&!c)return;lastShake=t;c?c.click():lanca(lastMode)}};
+  if(Math.abs(m-9.81)>13&&t-lastShake>1800&&!busy){const D=document.querySelector('dialog[open]'),c=D&&D.querySelector('[data-act=crLanca],[data-act=feVai]');if(D&&!c)return;lastShake=t;const f=S.inim[S.alvo];c?c.click():!$('#p-combate').hidden&&f&&f.e>0&&!morto()?$('#btnRonda').click():lanca(lastMode)}};
 const shakeBtn=()=>{const b=document.querySelector('[data-act=shake]');b.setAttribute('aria-pressed',shakeOn);b.textContent=shakeOn?'📳 Abanar: ligado':'📳 Abanar para lançar'};
 async function setShake(on){
   if(on&&!('DeviceMotionEvent' in window)){res.textContent='Este aparelho não tem sensor de movimento.';on=false}
   if(on&&typeof DeviceMotionEvent.requestPermission==='function'){try{on=(await DeviceMotionEvent.requestPermission())==='granted'}catch(e){on=false}if(!on)res.textContent='Sem autorização para usar o sensor.'}
-  shakeOn=on;removeEventListener('devicemotion',onMotion);if(on){addEventListener('devicemotion',onMotion);res.textContent='Abana o telemóvel para repetir o último lançamento.'}
+  shakeOn=on;removeEventListener('devicemotion',onMotion);if(on){addEventListener('devicemotion',onMotion);res.textContent='Abana o telemóvel para repetir o último lançamento ou, no Combate, para atacar.'}
   put('fa-abanar',on);shakeBtn()}
 if(shakeOn&&'DeviceMotionEvent' in window&&typeof DeviceMotionEvent.requestPermission!=='function')addEventListener('devicemotion',onMotion);else if(shakeOn&&typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')shakeOn=false;
 
@@ -488,7 +495,9 @@ function render(){
   ph.innerHTML=S.parH.length?'<span class="ph">Anteriores:</span>'+(parAll?S.parH:S.parH.slice(0,5)).map(p=>`<button data-act="voltar" data-p="${p}">§ ${p}</button>`).join('')
     +(S.parH.length>5?`<button class="mini" data-act="parAll">${parAll?'Só os últimos 5':'Ver todos ('+S.parH.length+')'}</button>`:'')+`<button class="mini" data-act="parClear">Limpar</button>`:'';
   // combate
-  const en=S.inim[S.alvo];
+  const en=S.inim[S.alvo],vivos=S.inim.some(f=>f.e>0),cb=$('#cbBox'),ck=BK+PID+S.alvo+(en?en.n:'');
+  $('#cbBox').hidden=!S.inim.length;if(cb.dataset.k!==ck&&!busy){cb.dataset.k=ck;const t=tray;tray=$('#cbTray');draw([6,6],[6,6]);tray=t;$('#cbRes').textContent=en?'Carrega em '+T('ronda')+' para lançar.':''}
+  if($('#detI').dataset.v!==''+vivos){$('#detI').dataset.v=vivos;$('#detI').open=!vivos}
   $('#vs').innerHTML=`<div><div class="who">Tu · P ${S.hab[1]}</div><div class="big">${S.ene[1]}</div><div class="who">Força</div></div><div class="who">contra</div>
     <div><div class="who">${en?esc(en.n)+' · P '+en.h:'Sem adversário'}</div><div class="big">${en?en.e:'—'}</div><div class="who">Força</div></div>`;
   $('#foes').innerHTML=S.inim.map((f,i)=>`<div class="foe${i===S.alvo?' on':''}${f.e<=0?' out':''}">
@@ -564,7 +573,7 @@ document.addEventListener('click',e=>{
   else if(a==='morri'){if(!morto())act(()=>{S.fim=1})}
   else if(a==='verFim')abreFim(1)
   else if(a==='fimX')$('#dFim').close()
-  else if(a==='fimSorte'){$('#dFim').close();tab('combate');scrollTo({top:0});document.querySelector('[data-act=sorteCb]').click()}
+  else if(a==='fimSorte'){$('#dFim').close();tab('combate');document.querySelector('[data-act=sorteCb]').click()}
   else if(a==='fimNova'){$('#dFim').close();abreCria()}
   else if(a==='sel'){sel=p;renderMapa();$('#ed').scrollIntoView({block:'nearest'})}
   else if(a==='mark')act(()=>{const n=nd(sel);n.m=b.dataset.m;n.v=1;n.nm=$('#edNm').value.trim();n.s=nums($('#edS').value)})
@@ -577,12 +586,12 @@ document.addEventListener('click',e=>{
   else if(a==='fe-'||a==='fe+')act(()=>{S.inim[i].e=Math.max(0,S.inim[i].e+(a==='fe+'?1:-1))})
   else if(a==='rmFoe')act(()=>{S.inim.splice(i,1);if(S.alvo>=S.inim.length)S.alvo=Math.max(0,S.inim.length-1);S.ult=null})
   else if(a==='assalto'){const en=S.inim[S.alvo];if(!en||en.e<=0){$('#last').textContent='Escolhe um adversário vivo.';return}if(morto())return;
-    const pp=[d6(),d6()],q=[d6(),d6()],ta=pp[0]+pp[1]+S.hab[1],tb=q[0]+q[1]+en.h;$('#last').textContent='…';
+    const pp=[d6(),d6()],q=[d6(),d6()],ta=pp[0]+pp[1]+S.hab[1],tb=q[0]+q[1]+en.h;$('#last').textContent='…';bandeja('cb');
     show(pp,q,`Tu <b>${ta}</b> · ${esc(en.n)} <b>${tb}</b>`,()=>act(()=>{let r;
       if(ta>tb){en.e=Math.max(0,en.e-2);r={t:'deu',txt:`Feriste ${en.n} (−2).`}}else if(tb>ta){const falta=Math.max(0,2-S.ene[1]);setSt('ene',S.ene[1]-2);r={t:'levou',falta,txt:`${en.n} feriu-te (−2).`}}else r={t:'emp',txt:'Empate: ninguém é ferido.'};
       r.i=S.alvo;r.usada=false;if(en.e<=0)r.txt+=` ${en.n} foi derrotado!`;if(S.ene[1]<=0)r.txt+=' Caíste…';S.ult=r;addLog(`${T('ronda')} contra ${en.n}: ${ta} vs ${tb}. ${r.txt}`)}))}
   else if(a==='sorteCb'){const u=S.ult,en=u&&S.inim[u.i];if(!u||u.t==='emp'||u.usada||(u.t==='deu'&&!en)){$('#last').textContent='Só depois de um ferimento, uma vez.';return}if(S.sor[1]<=0)return;
-    const r=testeSorte(),sv=S.sor[1];$('#last').textContent='…';
+    const r=testeSorte(),sv=S.sor[1];$('#last').textContent='…';bandeja('cb');
     show([r.a,r.b],[],`${r.t} contra Sorte ${sv}: <b class="${r.ok?'ok':'ko'}">${r.ok?'Com sorte!':'Sem sorte…'}</b>`,()=>act(()=>{const x=S.ult,f=S.inim[x.i];x.usada=true;let t;
       if(x.t==='deu'){if(r.ok){f.e=Math.max(0,f.e-2);t=`Golpe certeiro: ${f.n} perde mais 2.`}else{f.e+=1;t=`Só um arranhão: ${f.n} recupera 1.`}}
       else{if(r.ok){const g=x.falta?0:1;setSt('ene',S.ene[1]+g);t=g?'Evitaste o pior: recuperas 1.':'Tiveste sorte, mas o golpe foi forte demais.'}else{setSt('ene',S.ene[1]-1);t='Golpe pesado: perdes mais 1.'}}
@@ -769,7 +778,7 @@ $('#dCria').addEventListener('close',()=>{if($('#dCria').open)return;cancelAnima
 for(const d of ['#dAjuda','#dPerfis'])$(d).addEventListener('close',()=>talvezCria());
 // perfis
 function abre(){carrega();nd(S.par).v=1;save();render()}
-function mudaPerfil(id){save();PID=id;savePF();lerLivro();abre();tab(get(chave('fa-tab'),'ficha'));draw([6,6],[]);res.textContent='Toca num botão para lançar.'}
+function mudaPerfil(id){save();PID=id;savePF();lerLivro();abre();tab(get(chave('fa-tab'),'ficha'));bandeja();draw([6,6],[]);res.textContent='Toca num botão para lançar.'}
 function abrePerfis(){$('#pfBox').innerHTML='';$('#pfLista').innerHTML=PF.map(p=>`<div class="p"><button data-act="pfUsar" data-id="${esc(p.id)}" aria-current="${p.id===PID}">${esc(p.n)}</button><button data-act="pfNomeAsk" data-id="${esc(p.id)}" aria-label="Mudar o nome de ${esc(p.n)}">✎</button>${PF.length>1?`<button data-act="pfDelAsk" data-id="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">×</button>`:''}</div>`).join('');
   if(!$('#dPerfis').open)$('#dPerfis').showModal()}
 function apagaPerfil(id){if(PF.length<2)return;PF=PF.filter(p=>p.id!==id);if(PID===id)mudaPerfil(PF[0].id);
