@@ -15,7 +15,7 @@ Não inclui texto, mapas nem ilustrações dos livros. Só tens as ferramentas; 
 - **Mochila**: provisões, ouro, equipamento, tesouro, feitiços e aflições, com sugestões do que já escreveste.
 - **Parágrafo actual** e histórico, para voltares atrás.
 - **Mapa do percurso**: regista as ligações entre parágrafos, as saídas por explorar e as mortes (☠). O mapa é guardado por livro e mantém-se entre personagens.
-- **Momentos**: marca um parágrafo como momento-chave, monstro, comerciante, armadilha, tesouro ou pista, com texto teu; ao voltares lá, abre um pop-up com ações. Ficam só no aparelho e desligam-se por perfil.
+- **Momentos**: marca um parágrafo como momento-chave, monstro, comerciante, armadilha, achado (tesouro, inventário ou arma) ou pista, com texto teu; ao voltares lá, abre um pop-up com ações. Ficam só no aparelho e desligam-se por perfil.
 - **Fim da aventura**: ecrã próprio de cada livro, com botão "Morri aqui".
 - **Cenário vivo**: cada livro tem efeitos próprios; na Mansão o ecrã escurece com o Medo, no Vampiro a vela segue a Fé e na Cidade acendem-se janelas à medida que exploras. Desliga-se por perfil.
 - **Cemitério**: uma campa por herói caído, com nome, parágrafos andados e causa da morte.
