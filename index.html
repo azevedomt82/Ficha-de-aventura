@@ -70,8 +70,6 @@ input,textarea,select{font-size:16px;background:var(--card);border:1px solid var
 .top button{background:#ffffff14;border-color:#ffffff30;color:var(--bone)}
 .top button.pri{background:var(--bone);color:var(--wine)}
 .mod{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;font-size:15px;color:var(--sub);flex-wrap:wrap}
-.mod label{display:flex;gap:8px;align-items:center}
-.mod input{width:74px;background:#ffffff14;border-color:#ffffff30;color:var(--bone)}
 .top .shake[aria-pressed=true]{background:var(--bone);color:var(--wine)}
 @media(max-width:520px){.btns{grid-template-columns:1fr 1fr}.btns.tres{grid-template-columns:1fr 1fr 1fr}.die{width:70px;height:70px;padding:10px}}
 </style></head><body>
@@ -107,8 +105,7 @@ input,textarea,select{font-size:16px;background:var(--card);border:1px solid var
     <button data-act="r1">1 dado</button><button data-act="r2">2 dados</button>
     <button class="pri" data-act="sorte">Testar a Sorte</button><button data-act="fe" id="btnFe">Testar a Fé</button>
   </div>
-  <div class="mod"><label id="feModL">Modificador da Fé <input id="feMod" type="number" value="0" inputmode="numeric"></label>
-    <button class="shake" data-act="shake" aria-pressed="false">📳 Abanar para lançar</button></div>
+  <div class="mod">    <button class="shake" data-act="shake" aria-pressed="false">📳 Abanar para lançar</button></div>
 </div></header>
 
 <style>
@@ -325,6 +322,14 @@ dialog h2{margin-top:0}dialog p{margin:0 0 10px}dialog ul,dialog ol{margin:0 0 1
 .modos button{text-align:left;padding:12px 14px;line-height:1.35}.modos b{font-size:18px}
 .soma{font-size:21px;font-weight:700}.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:8px;margin:12px 0}.resumo div{border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:15px}.resumo b{display:block;font-size:28px;line-height:1.1}
 </style>
+<style>
+.passo{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:center;text-align:center;margin:10px 0}.passo button{font-size:26px;font-weight:700;min-height:56px}.passo output{font-family:"Alegreya SC";font-size:52px;font-weight:700;line-height:1}
+.rap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:14px}.rap button{padding:0}.rap button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<dialog id="dFe" aria-labelledby="feT"><h2 id="feT">Testar a Fé</h2><p>A tua Fé é <b id="feTua"></b>.</p><p><b>O parágrafo manda somar ou tirar alguma coisa ao dado?</b></p>
+  <div class="passo"><button data-act="feMais" data-d="-1" aria-label="Tirar 1">−</button><output id="feN" aria-live="polite">0</output><button data-act="feMais" data-d="1" aria-label="Somar 1">+</button></div>
+  <div class="rap"><button data-act="feQ" data-m="0">Nada</button><button data-act="feQ" data-m="1">+1</button><button data-act="feQ" data-m="2">+2</button><button data-act="feQ" data-m="3">+3</button><button data-act="feQ" data-m="4">+4</button><button data-act="feQ" data-m="5">+5</button></div>
+  <button class="pri" id="feVai" data-act="feVai" style="width:100%"></button><div class="line"><button data-act="feX">Cancelar</button></div></dialog>
 <dialog id="dCria" aria-labelledby="crT"><div id="crIn"></div></dialog>
 <dialog id="dAjuda" aria-labelledby="ajT"><div id="ajTxt"></div><div class="passos" id="ajP" aria-hidden="true"></div>
   <div class="nav"><button data-act="ajAnt" id="ajAnt">Anterior</button><button data-act="ajFim" id="ajFim">Saltar</button><button class="pri" data-act="ajSeg" id="ajSeg">Seguinte</button></div>
@@ -432,18 +437,23 @@ const show=(mine,foes,html,done)=>{cancelAnimationFrame(rollT);const all=[...min
   rollT=requestAnimationFrame(frame)};
 draw([6,6],[]);
 const testeSorte=()=>{const a=d6(),b=d6(),t=a+b;return{a,b,t,ok:t<=S.sor[1]}};
-function lanca(mode){if(busy)return;lastMode=mode;
+function lanca(mode,mod=null){if(mode==='fe'&&mod===null){if(!busy&&S.fe)abreFe();return}if(busy)return;lastMode=mode;
   if(mode==='r1'){const n=d6();show([n],[],`<b>${n}</b>`,()=>act(()=>addLog('Lançou 1 dado: '+n)))}
   else if(mode==='r2'){const x=d6(),y=d6();show([x,y],[],`${x} + ${y} = <b>${x+y}</b>`,()=>act(()=>addLog(`Lançou 2 dados: ${x}+${y} = ${x+y}`)))}
   else if(mode==='sorte'){const r=testeSorte(),sv=S.sor[1];
     show([r.a,r.b],[],`${r.t} contra Sorte ${sv}: <b class="${r.ok?'ok':'ko'}">${r.ok?'Com sorte!':'Sem sorte…'}</b>${sv?' (Sorte −1)':''}`,()=>act(()=>{addLog(`Testou a Sorte: ${r.t} contra ${sv} — ${r.ok?'com sorte':'sem sorte'}.`);setSt('sor',S.sor[1]-1)}))}
-  else if(mode==='fe'&&S.fe){const m=parseInt($('#feMod').value)||0,n=d6(),t=n+m,ok=t<=S.fe[1];
-    show([n],[],`${n}${m?(m>0?' + ':' − ')+Math.abs(m):''} = <b>${t}</b> contra Fé ${S.fe[1]}: <b class="${ok?'ok':'ko'}">${ok?'Resistes!':'Falhaste…'}</b>`,()=>act(()=>addLog(`Teste de Fé: ${t} contra Fé ${S.fe[1]} — ${ok?'sucesso':'falhou'}.`)))}}
+  else if(mode==='fe'&&S.fe){const m=mod,n=d6(),t=n+m,ok=t<=S.fe[1];
+    show([n],[],`${m?`${n} ${m>0?'+':'−'} ${Math.abs(m)} = `:''}<b>${t}</b> contra Fé ${S.fe[1]}: <b class="${ok?'ok':'ko'}">${ok?'Resistes!':'Falhaste…'}</b>`,()=>act(()=>addLog(`Teste de Fé: ${m?`${n} ${m>0?'+':'−'} ${Math.abs(m)} = `:''}${t} contra Fé ${S.fe[1]} — ${ok?'sucesso':'falhou'}.`)))}}
 
+// teste de Fé: pergunta sempre o modificador, que começa em 0
+let feM=0;
+function feMostra(){$('#feN').textContent=feM>0?'+'+feM:feM<0?'−'+-feM:'0';$('#feVai').textContent='🎲 Lançar 1 dado'+(feM?` ${feM>0?'+':'−'} ${Math.abs(feM)}`:'');
+  document.querySelectorAll('#dFe [data-act=feQ]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===feM))}
+function abreFe(){feM=0;$('#feTua').textContent=S.fe[1];feMostra();$('#dFe').showModal();$('#feVai').focus()}
 // abanar
 let shakeOn=get('fa-abanar',false),lastShake=0;
 const onMotion=e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;const m=Math.hypot(g.x,g.y,g.z),t=Date.now();
-  if(Math.abs(m-9.81)>13&&t-lastShake>1800&&!busy){const c=$('#dCria [data-act=crLanca]');if($('#dCria').open?!c:document.querySelector('dialog[open]'))return;lastShake=t;c&&$('#dCria').open?c.click():lanca(lastMode)}};
+  if(Math.abs(m-9.81)>13&&t-lastShake>1800&&!busy){const D=document.querySelector('dialog[open]'),c=D&&D.querySelector('[data-act=crLanca],[data-act=feVai]');if(D&&!c)return;lastShake=t;c?c.click():lanca(lastMode)}};
 const shakeBtn=()=>{const b=document.querySelector('[data-act=shake]');b.setAttribute('aria-pressed',shakeOn);b.textContent=shakeOn?'📳 Abanar: ligado':'📳 Abanar para lançar'};
 async function setShake(on){
   if(on&&!('DeviceMotionEvent' in window)){res.textContent='Este aparelho não tem sensor de movimento.';on=false}
@@ -460,7 +470,7 @@ function render(){
   $('#pocAviso').innerHTML=S.poc&&!S.poc.t?'<div class="confirm" style="margin:0 0 14px"><p style="margin:0 0 10px">Ainda não escolheste a tua <b>poção mágica</b>.</p><button class="pri" data-tab="mochila">Escolher na Mochila</button></div>':'';
   $('#btnPerfil').textContent='👤 '+perfil().n;$('#nomeTop').textContent=S.nome?'· '+S.nome:'';
   $('#livro').innerHTML=Object.entries(BOOKS).sort((x,y)=>(x[1].n||99)-(y[1].n||99)).map(([id,x])=>`<option value="${id}"${id===BK?' selected':''}>${x.n?x.n+' · ':''}${esc(x.t)}</option>`).join('');
-  $('#btnFe').hidden=!temFe;$('#feModL').style.display=temFe?'':'none';$('#btns').classList.toggle('tres',!temFe);
+  $('#btnFe').hidden=!temFe;$('#btns').classList.toggle('tres',!temFe);
   const nm=$('#nome');if(document.activeElement!==nm)nm.value=S.nome;
   $('#stats').innerHTML=STATS().map(k=>{const[i,c]=S[k];return`<div class="st"><div class="lb">${NOME[k]}</div><div class="v">${c}</div>
     <div class="bar"><i style="width:${Math.min(100,i?c/i*100:0)}%"></i></div>
@@ -579,6 +589,10 @@ document.addEventListener('click',e=>{
       setSt('sor',S.sor[1]-1);x.txt=t;addLog(`Sorte em combate (${r.t} vs ${sv}): ${t}`);if(morto())setTimeout(()=>{if(morto())abreFim()},900)}))}
   else if(a==='fugir')act(()=>{const falta=Math.max(0,2-S.ene[1]);setSt('ene',S.ene[1]-2);S.ult={t:'levou',falta,fuga:1,i:S.alvo,txt:'Fugiste do combate (−2 Força). Podes usar a Sorte para reduzir o ferimento.',usada:false};addLog('Fugiu do combate: −2 Força.')})
   else if(a==='nomeRnd')act(()=>{S.nome=nomeNovo(S.nome);addLog(`Chama-se agora ${S.nome}.`)})
+  else if(a==='feMais'){feM=Math.max(-12,Math.min(12,feM+d));feMostra()}
+  else if(a==='feQ'){feM=+b.dataset.m;feMostra()}
+  else if(a==='feX')$('#dFe').close();
+  else if(a==='feVai'){$('#dFe').close();scrollTo({top:0});lanca('fe',feM)}
   else if(a==='novaAsk'){if(!busy)abreCria()}
   else if(a&&a.startsWith('cr'))criaAcao(a,b)
   else if(a==='exportar'){const data=JSON.stringify({app:'ficha-de-aventura',v:1,livro:BK,ficha:S,mapa:M,sugestoes:SUG},null,1);
@@ -767,7 +781,7 @@ const AJ=[
  ['Bem-vindo, aventureiro!',()=>`<p>Tu lês o livro e decides o caminho. Esta ficha faz de <b>lápis, papel e dados</b>.</p><p>Primeiro, escolhe o teu livro lá em cima, em <b>Livro</b>. Se ele não estiver na lista, escolhe "Outro livro da colecção".</p><p>Tudo se guarda sozinho. Se te enganares, carrega em <b>↶ Desfazer</b>.</p>`],
  ['A tua personagem',()=>`<p>Vais criá-la a seguir. Podes lançar os dados <b>passo a passo</b>, como no livro, ou deixar a ficha fazer tudo.</p><p>Estes são os teus pontos:</p><ul><li><b>Perícia</b>: se lutas bem.</li><li><b>Força</b>: a tua vida. Se chegar a 0, a aventura acaba.</li><li><b>Sorte</b>: se és sortudo.</li>${BOOKS[BK].at.fe?'<li><b>Fé</b>: a tua coragem contra o mal.</li>':''}${BOOKS[BK].at.med?'<li><b>Medo</b>: ao contrário dos outros, começa em 0 e vai subindo. Se chegar ao máximo, morres de susto!</li>':''}</ul>${BOOKS[BK].armas?'<p>Começas <b>sem arma</b>, com menos 3 de Perícia. Quando encontrares uma, regista-a na <b>Mochila</b> e a Perícia sobe.</p>':''}<p>Quando o livro te mandar ganhar ou perder pontos, usa os botões <b>−</b> e <b>+</b>.</p>`],
  ['Andar pelo livro',()=>`<p>O livro não se lê de seguida! No fim de cada parte, ele manda-te para um número.</p><ol><li>Escreve esse número ao lado do <b>§</b> e carrega em <b>Ir</b>.</li><li>Procura esse número no livro e continua a ler.</li></ol><p>Se houver vários caminhos, podes escrever todos em <b>Saídas deste §</b>. O <b>Mapa</b> lembra-te dos que ainda não experimentaste.</p>`],
- ['Testar a Sorte',()=>`<p>Quando o livro pedir para testares a Sorte, carrega em <b>Testar a Sorte</b>.</p><p>Saem 2 dados. Se o total for <b>igual ou menor</b> do que a tua Sorte, tiveste sorte! A ficha faz a conta por ti.</p><p>Cada teste gasta 1 ponto de Sorte.</p>${BOOKS[BK].at.fe?'<p><b>Testar a Fé</b> é parecido, mas com 1 dado e sem gastar pontos.</p>':''}`],
+ ['Testar a Sorte',()=>`<p>Quando o livro pedir para testares a Sorte, carrega em <b>Testar a Sorte</b>.</p><p>Saem 2 dados. Se o total for <b>igual ou menor</b> do que a tua Sorte, tiveste sorte! A ficha faz a conta por ti.</p><p>Cada teste gasta 1 ponto de Sorte.</p>${BOOKS[BK].at.fe?'<p><b>Testar a Fé</b> é parecido, mas com 1 dado e sem gastar pontos. Antes de lançar, a ficha pergunta se o livro manda somar alguma coisa.</p>':''}`],
  ['Como se luta',()=>`<ol><li>Abre <b>Combate</b> e escreve o nome, a Perícia e a Força da criatura. Os números estão no livro.</li><li>Carrega em <b>${T('ronda')}</b>. Cada um lança 2 dados e soma a sua Perícia.</li><li>Quem tiver mais fere o outro, que perde 2 de Força. Se empatarem, ninguém se magoa.</li><li>Repete até um dos dois chegar a 0.</li></ol><p><b>Usar a Sorte</b> depois de um golpe pode ajudar, mas também pode correr mal!</p>${BOOKS[BK].semFuga?'<p>Só podes fugir quando o livro deixar. Segue o que o parágrafo mandar.</p>':'<p>Só podes <b>Fugir</b> quando o livro deixar.</p>'}`],
  ['Mochila e mapa',()=>`<ul><li>Na <b>Mochila</b> guardas o que encontras.${BOOKS[BK].semProv?' Se o livro te der comida ou descanso, soma a Força no separador <b>Personagem</b>.':' Se estiveres fraco, carrega em <b>Comer</b> para ganhar Força, mas nunca durante uma luta.'}</li>${BOOKS[BK].pocoes?`<li>Escolhe também a tua <b>poção mágica</b>. Só dá para beber ${DOSES()===1?'uma vez':'duas vezes'}, por isso guarda-a para quando precisares.</li>`:''}<li>No <b>Mapa</b> vês por onde já passaste.</li><li>Num sítio especial, toca em <b>✦ Criar momento</b>. Quando lá voltares, aparece um pop-up com o que escreveste.</li><li>Nas <b>Notas</b> escreves pistas e números importantes.</li></ul><p>Se o livro disser uma coisa diferente, <b>o livro é que manda</b>.</p><p>Podes voltar a ver isto em <b>❔ Ajuda</b>. Boa aventura!</p>`]];
 function renderAjuda(){const u=ajI===AJ.length-1;$('#ajTxt').innerHTML=`<h2 id="ajT">${AJ[ajI][0]}</h2>${AJ[ajI][1]()}`;$('#ajP').innerHTML=AJ.map((_,i)=>`<i class="${i===ajI?'on':''}"></i>`).join('');
