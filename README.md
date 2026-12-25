@@ -28,13 +28,13 @@ No `index.html`, junta uma entrada ao objecto `BOOKS`:
 ```js
 'id-do-livro': {
   t: 'Título do livro',
-  at: { hab: [1, 6], ene: [2, 12], sor: [1, 6] }, // [n.º de dados, soma]; junta fe: [1, 3] se o livro tiver Fé
+  at: { hab: [1, 6], ene: [2, 12], sor: [1, 6] }, // [n.º de dados, soma]; junta fe: [1, 3] para Fé ou med: [1, 6] para Medo
   prov: 10,
   equip: ['Espada', 'Armadura de couro', 'Lanterna']
 }
 ```
 
-Opcionais: `pocoes: true` (escolha de poção com duas doses), `listas` (que listas da mochila mostrar), `termos` (nomes próprios da edição) e `cor` (cor da barra do telemóvel). As cores de cada livro estão no CSS, em `:root[data-livro=id-do-livro]`.
+Opcionais: `pocoes: true` (escolha de poção com duas doses), `listas` (que listas da mochila mostrar), `termos` (nomes próprios da edição), `parte` (pontos de partida diferentes do inicial), `armas` (registo de arma com bónus de Perícia), `semProv` e `semOuro` (esconder provisões e moedas) e `cor` (cor da barra do telemóvel). As cores de cada livro estão no CSS, em `:root[data-livro=id-do-livro]`.
 
 Depois de alterar ficheiros, muda a versão `V` no `sw.js` para os telemóveis receberem a actualização.
 
