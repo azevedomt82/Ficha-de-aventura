@@ -76,7 +76,28 @@ input,textarea,select{font-size:16px;background:var(--card);border:1px solid var
 @media(max-width:520px){.btns{grid-template-columns:1fr 1fr}.btns.tres{grid-template-columns:1fr 1fr 1fr}.die{width:70px;height:70px;padding:10px}}
 </style></head><body>
 
-<header class="top"><div class="wrap">
+<style>
+.top{position:relative;overflow:hidden;isolation:isolate}.top>.wrap{position:relative;z-index:1}
+#fx{position:absolute;inset:0;pointer-events:none}#fx.pausa *,.pausa~.wrap .tray{animation-play-state:paused!important}
+#fx .canto{position:absolute;top:42px;right:max(14px,calc(50% - 366px));width:58px;height:102px;overflow:visible}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 3.1s ease-in-out infinite}@keyframes halo{0%,100%{opacity:.75;transform:scale(1)}37%{opacity:1;transform:scale(1.08)}62%{opacity:.68;transform:scale(.96)}}
+.chama{transform-box:fill-box;transform-origin:50% 100%;animation:chama 1.3s ease-in-out infinite}.chama.b{animation-duration:.93s;animation-direction:reverse}
+@keyframes chama{0%,100%{transform:scale(1,1) skewX(0)}25%{transform:scale(.93,1.09) skewX(3deg)}50%{transform:scale(1.05,.94) skewX(-2deg)}75%{transform:scale(.96,1.05) skewX(-4deg)}}
+.nivel{transform-origin:29px 40px;transform:scale(var(--fe,1));transition:transform .8s,opacity .8s}.fumo{opacity:0;transition:opacity .8s}.apagada .nivel{opacity:0}.apagada .fumo{opacity:.55}
+.voo{position:absolute;left:-60px;width:44px;height:20px;animation:voo linear infinite}.voo svg{display:block;width:100%;animation:asas .34s ease-in-out infinite alternate}
+@keyframes voo{0%{transform:translate(0,0)}15%{transform:translate(18vw,-14px)}30%{transform:translate(36vw,10px)}45%{transform:translate(56vw,-10px)}60%,100%{transform:translate(calc(100vw + 120px),6px)}}@keyframes asas{to{transform:scaleY(.45)}}
+.balanco{transform-origin:29px 0;animation:balanco 5s ease-in-out infinite}@keyframes balanco{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+:root[data-livro=porto-do-perigo] .tray{background:radial-gradient(circle at 50% 30%,#e8843c66,#2a0f0799),repeating-linear-gradient(0deg,#0000 0 40px,#2a1008 40px 42px),linear-gradient(90deg,#8a4a24,#a55c2f 45%,#7b3f1e);border:4px solid #5a2c14}
+.fx-on.porto .tray{animation:mesa 5s ease-in-out infinite}@keyframes mesa{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+:root[data-livro=cidade-dos-ladroes] .top{background:radial-gradient(circle at 80% 0,#2c4431,var(--wine) 60%)}
+:root[data-livro=cidade-dos-ladroes] .top .shake:not([aria-pressed=true]){background:#25392b}
+#fx .cidade{position:absolute;left:0;bottom:0;width:100%;height:86px}.cidade rect.j{fill:#0a120c;transition:fill 1.2s}.cidade rect.j.on{fill:var(--titc)}
+#medo{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:var(--m,0);transition:opacity 1s;background:radial-gradient(ellipse 85% 70% at 50% 45%,#0000 35%,#000a 78%,#000e)}
+#medo.bate{animation:bate 1.5s ease-in-out infinite}@keyframes bate{0%,45%,100%{opacity:var(--m)}12%{opacity:calc(var(--m)*.72)}24%{opacity:var(--m)}34%{opacity:calc(var(--m)*.8)}}
+.grade{animation:grade .75s cubic-bezier(.5,0,.9,.6) .35s backwards}@keyframes grade{0%{transform:translateY(-165px)}78%{transform:translateY(0)}87%{transform:translateY(-9px)}100%{transform:translateY(0)}}
+</style>
+<div id="medo" aria-hidden="true" hidden></div>
+<header class="top"><div id="fx" aria-hidden="true"></div><div class="wrap">
   <h1 id="titulo">Ficha de Aventura</h1>
   <div class="sub"><label for="livro">Livro</label><select id="livro"></select><span id="nomeTop"></span></div>
   <div class="sub quem"><button data-act="perfis" id="btnPerfil"></button><button data-act="ajuda">❔ Ajuda</button></div>
@@ -235,6 +256,7 @@ h3{font-family:"Alegreya SC";font-size:19px;margin:18px 0 8px}
   <div class="todo" id="evLista"></div>
   <label class="chk"><input type="checkbox" id="optEv"> Mostrar pop-ups dos momentos</label>
   <label class="chk"><input type="checkbox" id="optFim"> Mostrar ecrã de fim de aventura</label>
+  <label class="chk"><input type="checkbox" id="optFx"> Mostrar efeitos do cenário</label>
   <h3>Por explorar</h3>
   <div class="todo" id="todo"></div>
   <h3>Árvore</h3>
@@ -461,7 +483,7 @@ function render(){
     <datalist id="dl-${k}">${(SUG[k]||[]).filter(x=>!S[k].some(y=>y.n===x)).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>`).join('');
   const nt=$('#notas');if(document.activeElement!==nt)nt.value=S.notas;
   $('#log').innerHTML=S.log.map(l=>`<li><small>§ ${l.p}</small>${esc(l.t)}</li>`).join('');
-  renderMapa();
+  renderMapa();cenario();
 }
 function renderMapa(){
   const vis=Object.keys(M.n).filter(p=>M.n[p].v).length,mortes=Object.values(M.n).filter(n=>n.m==='morte').length;
@@ -470,7 +492,7 @@ function renderMapa(){
   $('#todo').innerHTML=todo.length?todo.sort((x,y)=>x[1]-y[1]).map(([a,t])=>`<button data-act="ir" data-p="${t}" title="Saída do § ${a}">§ ${t} <small style="color:var(--mut)">(de ${a})</small></button>`).join(''):'<span class="note">Nada pendente. Escreve as saídas de cada parágrafo para as veres aqui.</span>';
   const evs=Object.keys(M.n).filter(p=>M.n[p].ev).sort((a,b)=>a-b);
   $('#evLista').innerHTML=evs.map(p=>`<button data-act="evVer" data-p="${p}">✦ § ${p} · ${esc(M.n[p].ev.nm||EV[M.n[p].ev.t].l)}</button>`).join('')||'<span class="note">Ainda nenhum. Num parágrafo especial, toca em "✦ Criar momento", lá em cima. Da próxima vez que lá chegares, aparece um pop-up.</span>';
-  $('#optEv').checked=!!opt('momentos');$('#optFim').checked=!!opt('fim');
+  $('#optEv').checked=!!opt('momentos');$('#optFim').checked=!!opt('fim');$('#optFx').checked=!!opt('efeitos');
   const vistos=new Set();
   const no=p=>{const n=M.n[p]||{nm:'',m:'',s:[]};const lab=`§ ${p}${n.m?' '+MARK[n.m]:''}${n.ev?' ✦':''}${n.nm?' <small>· '+esc(n.nm)+'</small>':''}`;
     if(vistos.has(p))return`<li><button class="nd ref" data-act="sel" data-p="${p}">↺ ${lab}</button></li>`;vistos.add(p);
@@ -566,6 +588,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.ini){const k=t.dataset.ini,v=Math.max(0,parseInt(t.value)||0);act(()=>{S[k][0]=v;if(CAP[k])setSt(k,S[k][1]);addLog(`${NOME[k]} inicial passa a ${v}.`)})}
   else if(t.dataset.val){const k=t.dataset.val,i=+t.dataset.i,v=t.value===''?'':Math.max(0,parseInt(t.value)||0);act(()=>{S[k][i].v=v},`${S[k][i].n}: ${v===''?'sem valor':v+' moedas'}. Total: ${soma(k)-(+S[k][i].v||0)+(+v||0)} moedas.`)}
   else if(t.id==='optEv')put(chave('fa-momentos'),t.checked?1:0)
+  else if(t.id==='optFx'){put(chave('fa-efeitos'),t.checked?1:0);cenario()}
   else if(t.id==='optFim')put(chave('fa-fim'),t.checked?1:0)
   else if(t.id==='nome')act(()=>{S.nome=t.value.trim()})});
 $('#notas').addEventListener('input',e=>{S.notas=e.target.value;save()});
@@ -582,6 +605,27 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
 
 // opções por perfil (ligadas por omissão)
 const opt=k=>get(chave('fa-'+k),1);
+// cenário vivo de cada livro: alguns efeitos reagem à partida
+const HALO='<radialGradient id="hg"><stop offset="0" stop-color="#ffb648" stop-opacity=".6"/><stop offset="1" stop-color="#ffb648" stop-opacity="0"/></radialGradient>';
+const canto=(x,c='')=>`<svg class="canto ${c}" viewBox="0 0 58 102">${HALO}${x}</svg>`;
+const CHAMA='<path class="chama" d="M29 6q15 17 8 29-3 6-8 6t-8-6q-7-12 8-29z" fill="#f28a2a"/><path class="chama b" d="M29 19q8 10 4 17-2 4-4 4t-4-4q-4-7 4-17z" fill="#ffe08a"/>';
+const predios=[[0,34,38],[34,26,56],[60,40,30],[100,22,66],[122,38,44],[160,30,34],[190,24,60],[214,42,40],[256,26,52],[282,36,32],[318,24,64],[342,30,42],[372,28,54]];
+const JAN=[];for(const[x,w,h]of predios)for(let y=80-h;y<74;y+=13)for(let k=x+6;k<x+w-7;k+=11)JAN.push([k,y]);
+const CEN={
+ 'masmorra-infernal':()=>canto('<circle class="halo" cx="29" cy="28" r="46" fill="url(#hg)"/>'+CHAMA+'<path d="M19 40h20l-4 12H23z" fill="#8f89ab"/><path d="M26 52h6l-1 38h-4z" fill="#6b4527"/><path d="M14 66h30v6H14z" fill="#8f89ab"/>'),
+ 'porto-do-perigo':()=>canto('<g class="balanco"><path d="M29-44v62" stroke="#1b0b05" stroke-width="3"/><circle class="halo" cx="29" cy="46" r="46" fill="url(#hg)"/><path d="M18 24q11-14 22 0z" fill="#241009"/><path d="M16 26h26l-3 38H19z" fill="#ffcf70" fill-opacity=".35" stroke="#241009" stroke-width="3"/><g transform="translate(9 32) scale(.7)">'+CHAMA+'</g><path d="M14 64h30v7H14z" fill="#241009"/></g>'),
+ 'maldicao-vampiro':()=>[[150,17,0,1],[52,23,-9,.7],[330,29,-19,.85]].map(([y,d,a,k])=>`<div class="voo" style="top:${y}px;animation-duration:${d}s;animation-delay:${a}s;scale:${k}"><svg viewBox="-30 -11 62 26"><path d="M0 0q-14-16-28-8 6 4 5 12 8-5 12 2 5-4 11 6 6-10 11-6 4-7 12-2-1-8 5-12-14-8-28 8z" fill="#8d2440"/></svg></div>`).join('')
+   +canto('<g class="nivel"><circle class="halo" cx="29" cy="28" r="44" fill="url(#hg)"/>'+CHAMA+'</g><path class="fumo" d="M29 38q-8-9 0-17t0-18" stroke="#b9b0c8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M29 38v8" stroke="#2a1a14" stroke-width="2.5"/><path d="M20 46q9-5 18 0v40H20z" fill="#efe3c8"/><path d="M20 50q3 14 6 0 3 24 6 0 3 10 6 0" fill="#fff8e6"/><path d="M10 86h38l-6 9H16z" fill="#b98a3e"/>'),
+ 'cidade-dos-ladroes':()=>`<svg class="cidade" viewBox="0 0 400 86" preserveAspectRatio="xMidYMax slice"><g fill="#070d09">${predios.map(([x,w,h],i)=>`<path d="M${x} 86V${80-h}l${w/2}-${i%3?12:20} ${w/2} ${i%3?12:20}V86z"/>`).join('')}</g>${JAN.map(([x,y])=>`<rect class="j" x="${x}" y="${y}" width="5" height="7"/>`).join('')}</svg>`};
+let cenK='';
+function cenario(){const on=!!opt('efeitos'),k=on?BK:'',fx=$('#fx'),R=document.documentElement;
+  if(k!==cenK){cenK=k;fx.innerHTML=CEN[k]?CEN[k]():''}
+  R.classList.toggle('fx-on',on);R.classList.toggle('porto',BK==='porto-do-perigo');
+  if(k==='maldicao-vampiro'){const q=S.fe[0]?S.fe[1]/S.fe[0]:0;fx.style.setProperty('--fe',Math.max(.35,Math.min(1.35,q)).toFixed(2));fx.classList.toggle('apagada',S.fe[1]<=0)}
+  if(k==='cidade-dos-ladroes'){const v=Object.values(M.n).filter(n=>n.v).length,N=JAN.length,q=Math.min(N,Math.ceil(v/2));
+    fx.querySelectorAll('.j').forEach((w,i)=>w.classList.toggle('on',(i*37)%N<q))}
+  const m=$('#medo'),q=k==='mansao-diabolica'&&S.med&&S.med[0]?S.med[1]/S.med[0]:0;m.hidden=!q;m.style.setProperty('--m',(q*.9).toFixed(2));m.classList.toggle('bate',q>=.7&&q<1)}
+new IntersectionObserver(e=>$('#fx').classList.toggle('pausa',!e[0].isIntersecting)).observe($('.top'));
 // ilustrações originais, desenhadas com as cores do livro
 const cena=(x,d)=>`<svg class="cena" viewBox="0 0 320 180" role="img" aria-label="${d}">${x}</svg>`;
 const LUA='<circle cx="258" cy="44" r="24" fill="var(--titc)" opacity=".9"/><circle cx="249" cy="38" r="4" opacity=".12"/><circle cx="264" cy="52" r="6" opacity=".12"/>';
@@ -589,7 +633,7 @@ const CHAO='<path d="M0 152q80-14 160-6t160-4v38H0z" fill="#000" opacity=".5"/>'
 const BAT=(x,y,k)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 0q-14-16-28-8 6 4 5 12 8-5 12 2 5-4 11 6 6-10 11-6 4-7 12-2-1-8 5-12-14-8-28 8z" fill="#07050c"/>`;
 const FIM={
  'maldicao-vampiro':()=>cena(LUA+BAT(210,40,.9)+BAT(180,66,.6)+BAT(286,84,.5)+CHAO+'<path d="M112 150l-12-66 22-34h36l22 34-12 66z" fill="#3a2316" stroke="#120a06" stroke-width="3"/><path d="M119 145l-10-60 18-28h26l18 28-10 60z" fill="#7a1022"/><path d="M196 158l-20-70 16-30 34 8 14 34-10 60z" fill="#54341f" stroke="#120a06" stroke-width="3"/><path d="M207 74v44M194 90h26" stroke="var(--titc)" stroke-width="5"/>','Caixão aberto ao luar, com morcegos'),
- 'masmorra-infernal':()=>cena('<path d="M0 0h320v180H0z" fill="#000" opacity=".25"/><path d="M92 168V84a68 68 0 0 1 136 0v84z" fill="#05040d"/><path d="M92 168V84a68 68 0 0 1 136 0v84" fill="none" stroke="#8a83ad" stroke-width="12"/><circle cx="142" cy="112" r="5" fill="var(--f1)"/><circle cx="164" cy="110" r="7" fill="var(--f1)"/><circle cx="184" cy="116" r="4" fill="var(--f1)"/><path d="M116 34v116l-6 0 6 14 6-14zM138 20v130h-6l6 14 6-14zM160 16v134h-6l6 14 6-14zM182 20v130h-6l6 14 6-14zM204 34v116h-6l6 14 6-14zM100 70h120M98 104h124M98 136h124" fill="#b9b3d0" stroke="#b9b3d0" stroke-width="5"/>','Grade de masmorra fechada, com olhos na escuridão'),
+ 'masmorra-infernal':()=>cena('<path d="M0 0h320v180H0z" fill="#000" opacity=".25"/><path d="M92 168V84a68 68 0 0 1 136 0v84z" fill="#05040d"/><path d="M92 168V84a68 68 0 0 1 136 0v84" fill="none" stroke="#8a83ad" stroke-width="12"/><circle cx="142" cy="112" r="5" fill="var(--f1)"/><circle cx="164" cy="110" r="7" fill="var(--f1)"/><circle cx="184" cy="116" r="4" fill="var(--f1)"/><clipPath id="arco"><path d="M98 168V84a62 62 0 0 1 124 0v84z"/></clipPath><g clip-path="url(#arco)"><g class="grade"><path d="M116 34v116l-6 0 6 14 6-14zM138 20v130h-6l6 14 6-14zM160 16v134h-6l6 14 6-14zM182 20v130h-6l6 14 6-14zM204 34v116h-6l6 14 6-14zM100 70h120M98 104h124M98 136h124" fill="#b9b3d0" stroke="#b9b3d0" stroke-width="5"/></g></g>','Grade de masmorra fechada, com olhos na escuridão'),
  'cidade-dos-ladroes':()=>cena(LUA+'<path d="M0 152V96l22-22 22 22v20h20V62l20-34 20 34v54h24V88l26-24 26 24v64zM196 152V104h20V74l16-26 16 26v30h26V86l22-18 24 18v66z" fill="#0b130d"/><path d="M80 74h9v14h-9zM18 106h9v12h-9zM228 82h8v12h-8zM290 100h9v12h-9z" fill="var(--titc)"/>'+CHAO+'<path d="M150 160l54-10M188 142l6 22" stroke="#d8dde0" stroke-width="6" stroke-linecap="round"/><path d="M204 150l14-3" stroke="#7a5230" stroke-width="7" stroke-linecap="round"/><path d="M112 164q8-24 26-22 16 0 18 22z" fill="var(--f2)"/>','Espada caída numa rua da cidade, à noite'),
  'porto-do-perigo':()=>cena(LUA+'<g transform="rotate(-24 150 120)"><path d="M86 108h130l-18 40h-92z" fill="#4a2413" stroke="#1b0b05" stroke-width="3"/><path d="M128 108V26M176 108V44" stroke="#1b0b05" stroke-width="6"/><path d="M132 34q34 14 4 48zM180 52q28 10 4 36z" fill="var(--bone)"/><path d="M128 26l-20 7 20 7z" fill="var(--f1)"/></g><path d="M0 132q20-12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v48H0z" fill="var(--f2)"/><path d="M0 150q20-12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v30H0z" fill="var(--f1)" opacity=".7"/>','Navio a afundar-se numa noite de luar'),
  'mansao-diabolica':()=>cena(LUA+CHAO+'<path d="M84 154V88h42V66l34-32 34 32v22h42v66z" fill="#050b0e"/><path d="M76 90l28-22h22v22zM194 68h22l28 22h-50zM118 68l42-42 42 42z" fill="#12262e"/><path d="M152 60a8 8 0 0 1 16 0v18h-16z" fill="#f09a35"/><path d="M160 52v26M152 66h16" stroke="#050b0e" stroke-width="2"/><path d="M150 154v-34a10 10 0 0 1 20 0v34z" fill="#1d3a45"/><path d="M98 104h14v18H98zM208 104h14v18h-14z" fill="#1d3a45"/><path d="M34 158q8-50-6-84M34 118l-22-20M32 100l20-24M296 160q-8-44 6-70M294 124l20-18M296 112l-18-20" stroke="#050b0e" stroke-width="6" fill="none" stroke-linecap="round"/>','Mansão sombria com uma única janela acesa'),
@@ -659,7 +703,7 @@ function mudaPerfil(id){save();PID=id;savePF();lerLivro();abre();tab(get(chave('
 function abrePerfis(){$('#pfBox').innerHTML='';$('#pfLista').innerHTML=PF.map(p=>`<div class="p"><button data-act="pfUsar" data-id="${esc(p.id)}" aria-current="${p.id===PID}">${esc(p.n)}</button><button data-act="pfNomeAsk" data-id="${esc(p.id)}" aria-label="Mudar o nome de ${esc(p.n)}">✎</button>${PF.length>1?`<button data-act="pfDelAsk" data-id="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">×</button>`:''}</div>`).join('');
   if(!$('#dPerfis').open)$('#dPerfis').showModal()}
 function apagaPerfil(id){if(PF.length<2)return;PF=PF.filter(p=>p.id!==id);if(PID===id)mudaPerfil(PF[0].id);
-  const ks=['fa-livro','fa-tab','fa-ajuda','fa-momentos','fa-fim'];for(const b in BOOKS)ks.push('fa-ficha-'+b,'fa-mapa-'+b,'fa-sug-'+b);
+  const ks=['fa-livro','fa-tab','fa-ajuda','fa-momentos','fa-fim','fa-efeitos'];for(const b in BOOKS)ks.push('fa-ficha-'+b,'fa-mapa-'+b,'fa-sug-'+b);
   for(const k of ks)try{localStorage.removeItem(chave(k,id))}catch(e){}savePF();abrePerfis()}
 // ajuda: explica só a ferramenta e as regras gerais, sem texto dos livros
 let ajI=0;
