@@ -155,13 +155,14 @@ h3{font-family:"Alegreya SC";font-size:19px;margin:18px 0 8px}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--red)}
 .dead{background:#a3122b;color:#fff;border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:600}
 .field{display:grid;gap:6px;margin-bottom:14px;font-weight:600}
+.nomeL{display:flex;gap:8px}.nomeL button{flex:none}
 .confirm{border:2px solid var(--red);border-radius:14px;padding:14px;margin-top:12px;background:var(--card)}
 .line{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .note{color:var(--mut);font-size:15px}
 </style>
 <main class="wrap">
 <section class="panel" id="p-ficha">
-  <label class="field">Nome da personagem<input id="nome" placeholder="Ex.: Viajante sem nome"></label>
+  <div class="field"><label for="nome">Nome da personagem</label><div class="nomeL"><input id="nome" maxlength="60" autocomplete="off" placeholder="Escreve ou sorteia um nome"><button data-act="nomeRnd" aria-label="Sortear um nome">🎲 Sortear</button></div></div>
   <div id="pocAviso"></div>
   <div id="dead"></div>
   <div class="stats" id="stats"></div>
@@ -369,10 +370,21 @@ let S,M,SUG;const H=[];let parAll=false,sel=null;
 const kS=()=>chave('fa-ficha-'+BK),kM=()=>chave('fa-mapa-'+BK),kG=()=>chave('fa-sug-'+BK);
 const STATS=()=>Object.keys(BOOKS[BK].at);
 const addLog=t=>{S.log.unshift({p:S.par,t});if(S.log.length>300)S.log.length=300};
+// Nomes inventados, ao estilo de cada livro: [masculinos, femininos, apelidos e alcunhas]. '/' separa masculino e feminino.
+const L=t=>t.split('|');
+const NOMES={
+ 'masmorra-infernal':[L('Torvald|Brakk|Dornan|Ulfgar|Hadrek|Rurik|Varn|Kargan|Osrik|Bjarn'),L('Brenna|Sigrun|Thyra|Kestra|Ravna|Hilda|Maelis|Astrid|Runa|Gerda'),L('Quebra-Grades|Pé-de-Ferro|Mil-Armadilhas|Punho-de-Pedra|da Tocha Acesa|do Escudo Partido|Fura-Muros|o Teimoso/a Teimosa|Sete-Chaves|da Machada Romba|o Último a Sair/a Última a Sair|Racha-Portas')],
+ 'cidade-dos-ladroes':[L('Silas|Nico|Tibério|Rufo|Duarte|Bastião|Lázaro|Jasper|Belmiro|Tomé'),L('Violeta|Nila|Safira|Morgana|Odete|Benedita|Íris|Zulmira|Celeste|Romana'),L('Dedos-Leves|Sete-Bolsos|Passo-de-Gato|da Rua Torta|Chave-Falsa|Meia-Moeda|Capuz-Verde|Sombra-Curta|dos Telhados|o Discreto/a Discreta|Fecha-Janelas|do Beco Escuro')],
+ 'porto-do-perigo':[L('Bartolomeu|Simão|Gaspar|Inácio|Ramiro|Zeferino|Baltasar|Cosme|Américo|Leandro'),L('Marina|Carlota|Estela|Brites|Coral|Jacinta|Leonor|Pérola|Amália|Serafina'),L('Sem-Bússola|Dente-de-Ouro|Perna-de-Pau|Três-Marés|da Maré Negra|Vento-em-Popa|Nó-Cego|o Enjoado/a Enjoada|Rasga-Velas|da Âncora Torta|Cospe-Sal|do Último Cais')],
+ 'mansao-diabolica':[L('Edgar|Arthur|Percival|Theodore|Simon|Walter|Julian|Ambrose|Rupert|Clive'),L('Agatha|Eleanor|Mabel|Florence|Beatrice|Harriet|Edith|Clara|Winifred|Lydia'),L('Blackwood|Ashcroft|Hollis|Pemberton|Whitlock|Graves|Thornbury|Crane|Winterbourne|Marsh|Fairfax|Ravenscroft')],
+ 'maldicao-vampiro':[L('Aldric|Casimir|Emeric|Lothar|Viktor|Anselm|Radomir|Konrad|Matthias|Silvan'),L('Ottilie|Irina|Sorina|Walburga|Mirela|Adelheid|Ludmila|Rosalind|Isolda|Zdenka'),L('von Rabenholt|Nachtigall|Morgenstern|Eisenwald|Corvin|Weissdorn|da Estaca de Prata|Caça-Morcegos|o Insone/a Insone|da Vela Acesa|Colar-de-Alho|do Sino da Meia-Noite')],
+ 'generico':[L('Aurélio|Galvão|Fernão|Ivo|Leovigildo|Martim|Nuno|Soeiro|Valentim|Egas'),L('Aldonça|Branca|Dulce|Elvira|Guiomar|Mécia|Sancha|Teodora|Urraca|Violante'),L('Espada-Longa|das Sete Léguas|o Destemido/a Destemida|Mata-Dragões|do Vale Perdido|Dado-Viciado|Coração-de-Leão|da Capa Rota|Sem-Medo|o Sortudo/a Sortuda|da Estrada Velha|Vira-Páginas')]};
+const um=l=>l[Math.floor(Math.random()*l.length)];
+function nomeNovo(antes=''){const N=NOMES[BK]||NOMES.generico;let n;do{const g=Math.random()<.5?0:1,x=um(N[2]).split('/');n=um(N[g])+(x[1]?', ':' ')+(x[g]||x[0])}while(n===antes);return n}
 // O Medo conta ao contrário: começa em 0 e mata quando chega ao máximo.
 const morto=()=>!!S.fim||S.ene[1]<=0||!!(S.med&&S.med[0]>0&&S.med[1]>=S.med[0]);
 const pontos=k=>S[k][1]===S[k][0]?''+S[k][0]:`${S[k][1]} (${k==='med'?'máximo':'inicial'} ${S[k][0]})`;
-const intro=()=>addLog('Nova personagem — '+STATS().map(k=>`${NOME[k]} ${pontos(k)}`).join(', ')+'.');
+const intro=()=>addLog((S.nome||'Nova personagem')+' — '+STATS().map(k=>`${NOME[k]} ${pontos(k)}`).join(', ')+'.');
 function novo(nome=''){const b=BOOKS[BK],s={nome,prov:b.prov,ouro:0,equip:b.equip.map(item),tesouro:[],feit:[],aflic:[],notas:'',par:1,parH:[],log:[],inim:[],alvo:0,ult:null};
   if(b.pocoes)s.poc={t:'',n:DOSES()};if(b.armas)s.arma=null;
   for(const k in b.at){const[n,a]=b.at[k];let v=a;for(let i=0;i<n;i++)v+=d6();s[k]=[v,b.parte?b.parte(k,v):v]}return s}
@@ -538,7 +550,7 @@ document.addEventListener('click',e=>{
   else if(a==='verFim')abreFim(1)
   else if(a==='fimX')$('#dFim').close()
   else if(a==='fimSorte'){$('#dFim').close();tab('combate');scrollTo({top:0});document.querySelector('[data-act=sorteCb]').click()}
-  else if(a==='fimNova'){$('#dFim').close();act(()=>{const nt=S.notas;S=novo(S.nome);S.notas=nt;intro()});tab('ficha');toast('Nova personagem pronta. Boa sorte!')}
+  else if(a==='fimNova'){$('#dFim').close();act(()=>{const nt=S.notas,nn=nomeNovo(S.nome);S=novo(nn);S.notas=nt;intro()});tab('ficha');toast(`${S.nome} entra na aventura. Boa sorte!`)}
   else if(a==='sel'){sel=p;renderMapa();$('#ed').scrollIntoView({block:'nearest'})}
   else if(a==='mark')act(()=>{const n=nd(sel);n.m=b.dataset.m;n.v=1;n.nm=$('#edNm').value.trim();n.s=nums($('#edS').value)})
   else if(a==='edOk'){const nm=$('#edNm').value.trim(),s=nums($('#edS').value);act(()=>{const n=nd(sel);n.nm=nm;n.s=s});sel=null;renderMapa()}
@@ -561,9 +573,11 @@ document.addEventListener('click',e=>{
       else{if(r.ok){const g=x.falta?0:1;setSt('ene',S.ene[1]+g);t=g?'Evitaste o pior: recuperas 1.':'Tiveste sorte, mas o golpe foi forte demais.'}else{setSt('ene',S.ene[1]-1);t='Golpe pesado: perdes mais 1.'}}
       setSt('sor',S.sor[1]-1);x.txt=t;addLog(`Sorte em combate (${r.t} vs ${sv}): ${t}`);if(morto())setTimeout(()=>{if(morto())abreFim()},900)}))}
   else if(a==='fugir')act(()=>{const falta=Math.max(0,2-S.ene[1]);setSt('ene',S.ene[1]-2);S.ult={t:'levou',falta,fuga:1,i:S.alvo,txt:'Fugiste do combate (−2 Força). Podes usar a Sorte para reduzir o ferimento.',usada:false};addLog('Fugiu do combate: −2 Força.')})
-  else if(a==='novaAsk')$('#novaBox').innerHTML=`<div class="confirm"><p style="margin-top:0">Lançar novos atributos e começar de novo? O mapa e as notas ficam. Podes desfazer logo a seguir.</p><div class="line" style="margin:0"><button class="pri" data-act="nova">Sim, nova personagem</button><button data-act="cancel">Cancelar</button></div></div>`
+  else if(a==='nomeRnd')act(()=>{S.nome=nomeNovo(S.nome);addLog(`Chama-se agora ${S.nome}.`)})
+  else if(a==='novaRnd')$('#novaNome').value=nomeNovo($('#novaNome').value);
+  else if(a==='novaAsk')$('#novaBox').innerHTML=`<div class="confirm"><p style="margin-top:0">Lançar novos atributos e começar de novo? O mapa e as notas ficam. Podes desfazer logo a seguir.</p><div class="field"><label for="novaNome">Nome da nova personagem</label><div class="nomeL"><input id="novaNome" maxlength="60" autocomplete="off" value="${esc(nomeNovo(S.nome))}"><button data-act="novaRnd" aria-label="Sortear outro nome">🎲 Outro</button></div></div><div class="line" style="margin:0"><button class="pri" data-act="nova">Criar personagem</button><button data-act="cancel">Cancelar</button></div></div>`
   else if(a==='cancel')$('#novaBox').innerHTML=''
-  else if(a==='nova'){$('#novaBox').innerHTML='';act(()=>{const nt=S.notas;S=novo(S.nome);S.notas=nt;intro()});res.innerHTML=STATS().map(k=>`${NOME[k]} <b>${S[k][1]}</b>`).join(' · ')}
+  else if(a==='nova'){const nn=$('#novaNome')?$('#novaNome').value.trim():S.nome;$('#novaBox').innerHTML='';act(()=>{const nt=S.notas;S=novo(nn);S.notas=nt;intro()});res.innerHTML=STATS().map(k=>`${NOME[k]} <b>${S[k][1]}</b>`).join(' · ')}
   else if(a==='exportar'){const data=JSON.stringify({app:'ficha-de-aventura',v:1,livro:BK,ficha:S,mapa:M,sugestoes:SUG},null,1);
     const u=URL.createObjectURL(new Blob([data],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=`aventura-${BK}-${new Date().toLocaleDateString('pt-PT').replace(/\//g,'-')}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#impMsg').textContent='Ficheiro exportado.'}
   else if(a==='importar')$('#impFile').click();
@@ -709,7 +723,7 @@ function apagaPerfil(id){if(PF.length<2)return;PF=PF.filter(p=>p.id!==id);if(PID
 let ajI=0;
 const AJ=[
  ['Bem-vindo, aventureiro!',()=>`<p>Tu lês o livro e decides o caminho. Esta ficha faz de <b>lápis, papel e dados</b>.</p><p>Primeiro, escolhe o teu livro lá em cima, em <b>Livro</b>. Se ele não estiver na lista, escolhe "Outro livro da colecção".</p><p>Tudo se guarda sozinho. Se te enganares, carrega em <b>↶ Desfazer</b>.</p>`],
- ['A tua personagem',()=>`<p>Os teus pontos já foram lançados com os dados:</p><ul><li><b>Perícia</b>: se lutas bem.</li><li><b>Força</b>: a tua vida. Se chegar a 0, a aventura acaba.</li><li><b>Sorte</b>: se és sortudo.</li>${BOOKS[BK].at.fe?'<li><b>Fé</b>: a tua coragem contra o mal.</li>':''}${BOOKS[BK].at.med?'<li><b>Medo</b>: ao contrário dos outros, começa em 0 e vai subindo. Se chegar ao máximo, morres de susto!</li>':''}</ul>${BOOKS[BK].armas?'<p>Começas <b>sem arma</b>, com menos 3 de Perícia. Quando encontrares uma, regista-a na <b>Mochila</b> e a Perícia sobe.</p>':''}<p>Quando o livro te mandar ganhar ou perder pontos, usa os botões <b>−</b> e <b>+</b>.</p>`],
+ ['A tua personagem',()=>`<p>Dá-lhe um nome, ou carrega em <b>🎲 Sortear</b> para receberes um ao estilo do livro.</p><p>Os teus pontos já foram lançados com os dados:</p><ul><li><b>Perícia</b>: se lutas bem.</li><li><b>Força</b>: a tua vida. Se chegar a 0, a aventura acaba.</li><li><b>Sorte</b>: se és sortudo.</li>${BOOKS[BK].at.fe?'<li><b>Fé</b>: a tua coragem contra o mal.</li>':''}${BOOKS[BK].at.med?'<li><b>Medo</b>: ao contrário dos outros, começa em 0 e vai subindo. Se chegar ao máximo, morres de susto!</li>':''}</ul>${BOOKS[BK].armas?'<p>Começas <b>sem arma</b>, com menos 3 de Perícia. Quando encontrares uma, regista-a na <b>Mochila</b> e a Perícia sobe.</p>':''}<p>Quando o livro te mandar ganhar ou perder pontos, usa os botões <b>−</b> e <b>+</b>.</p>`],
  ['Andar pelo livro',()=>`<p>O livro não se lê de seguida! No fim de cada parte, ele manda-te para um número.</p><ol><li>Escreve esse número ao lado do <b>§</b> e carrega em <b>Ir</b>.</li><li>Procura esse número no livro e continua a ler.</li></ol><p>Se houver vários caminhos, podes escrever todos em <b>Saídas deste §</b>. O <b>Mapa</b> lembra-te dos que ainda não experimentaste.</p>`],
  ['Testar a Sorte',()=>`<p>Quando o livro pedir para testares a Sorte, carrega em <b>Testar a Sorte</b>.</p><p>Saem 2 dados. Se o total for <b>igual ou menor</b> do que a tua Sorte, tiveste sorte! A ficha faz a conta por ti.</p><p>Cada teste gasta 1 ponto de Sorte.</p>${BOOKS[BK].at.fe?'<p><b>Testar a Fé</b> é parecido, mas com 1 dado e sem gastar pontos.</p>':''}`],
  ['Como se luta',()=>`<ol><li>Abre <b>Combate</b> e escreve o nome, a Perícia e a Força da criatura. Os números estão no livro.</li><li>Carrega em <b>${T('ronda')}</b>. Cada um lança 2 dados e soma a sua Perícia.</li><li>Quem tiver mais fere o outro, que perde 2 de Força. Se empatarem, ninguém se magoa.</li><li>Repete até um dos dois chegar a 0.</li></ol><p><b>Usar a Sorte</b> depois de um golpe pode ajudar, mas também pode correr mal!</p>${BOOKS[BK].semFuga?'<p>Só podes fugir quando o livro deixar. Segue o que o parágrafo mandar.</p>':'<p>Só podes <b>Fugir</b> quando o livro deixar.</p>'}`],
