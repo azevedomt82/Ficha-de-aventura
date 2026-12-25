@@ -34,6 +34,8 @@ No `index.html`, junta uma entrada ao objecto `BOOKS`:
 }
 ```
 
+Opcionais: `pocoes: true` (escolha de poção com duas doses), `listas` (que listas da mochila mostrar), `termos` (nomes próprios da edição) e `cor` (cor da barra do telemóvel). As cores de cada livro estão no CSS, em `:root[data-livro=id-do-livro]`.
+
 Depois de alterar ficheiros, muda a versão `V` no `sw.js` para os telemóveis receberem a actualização.
 
 ## Publicar
