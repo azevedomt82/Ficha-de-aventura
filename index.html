@@ -199,6 +199,7 @@ h3{font-family:"Alegreya SC";font-size:19px;margin:18px 0 8px}
     <button data-act="fugir" id="btnFugir">Fugir (−2)</button>
   </div>
   <div class="last" id="last"></div>
+  <div id="cbVit"></div>
   <div class="foes" id="foes"></div>
   <details class="novoI" id="detI" open><summary>Adicionar criatura</summary>
   <form class="add" id="addFoe">
@@ -333,7 +334,7 @@ dialog h2{margin-top:0}dialog p{margin:0 0 10px}dialog ul,dialog ol{margin:0 0 1
 #dFim button{width:100%;background:#ffffff14;border-color:#ffffff38;color:var(--bone)}#dFim button.pri{background:var(--titc);color:var(--wine)}
 #dFim[open] .cena{animation:surge .9s ease-out}@keyframes surge{from{opacity:0;transform:translateY(18px)}}
 .tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin:6px 0 12px}.tipos button{padding:4px;font-size:15px}.tipos button[aria-pressed=true]{background:var(--pri);color:#fff;border-color:transparent}
-.lin{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px 40px;gap:6px;margin-bottom:6px}.lin.com{grid-template-columns:minmax(0,1fr) 64px 40px}.lin.com select{grid-column:1/-1;order:4;min-height:40px}.lin.um{grid-template-columns:minmax(0,1fr) 40px}#evF .field+.note,#evF .lin+button{margin-top:6px}
+.lin{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px 40px;gap:6px;margin-bottom:6px}.lin.pts{grid-template-columns:92px 58px minmax(0,1fr) 40px}.lin.pts select{min-height:44px;padding:8px 4px}.lin.com{grid-template-columns:minmax(0,1fr) 64px 40px}.lin.com select{grid-column:1/-1;order:4;min-height:40px}.lin.um{grid-template-columns:minmax(0,1fr) 40px}#evF .field+.note,#evF .lin+button{margin-top:6px}
 .lin button{padding:0;color:var(--red);font-size:20px}.lin input{padding:8px}
 #dEv textarea{min-height:92px}#dEv .field{margin-bottom:10px}.acoes{display:grid;gap:8px;margin-bottom:12px}.acoes button{text-align:left;padding-block:8px;line-height:1.3}.acoes button.pri{text-align:center}
 .ckv{display:block;width:100%;text-align:left;padding:10px 14px;margin-bottom:8px;line-height:1.4;overflow-wrap:anywhere;box-shadow:inset 0 0 0 1px var(--red)}.ckv small{color:var(--mut)}.ckv span{display:block;font-size:16px;white-space:pre-wrap}
@@ -525,6 +526,8 @@ function render(){
     <div><div class="nm">${esc(f.n)}${f.e<=0?' — derrotado':''}</div><div class="sm">Perícia ${f.h} · Força ${f.e}</div></div>
     <div class="ctl"><button data-act="fe-" data-i="${i}" aria-label="Menos Força">−</button><button data-act="fe+" data-i="${i}" aria-label="Mais Força">+</button><button data-act="rmFoe" data-i="${i}" aria-label="Remover">×</button></div></div>`).join('')||'<p class="note">Adiciona a criatura com os valores do parágrafo.</p>';
   $('#last').textContent=S.ult?S.ult.txt:'';
+  const vt=S.vit&&S.vit.p===S.par&&S.inim.length&&!vivos&&!morto(),vs=vt?(S.vit.v?[S.vit.v]:(M.n[S.par]||{s:[]}).s):[];
+  $('#cbVit').innerHTML=vt?`<div class="confirm" style="margin:0 0 12px;text-align:center"><b style="font-size:20px">Venceste!</b>${vs.length?`<div class="line" style="margin-top:10px;justify-content:center">${vs.map(q=>`<button class="pri" data-act="vitIr" data-p="${q}">Ir para o § ${q}</button>`).join('')}</div>`:''}</div>`:'';
   // mochila
   const c=(k,lb,extra)=>`<div class="cnt"><div class="lb">${lb}</div><div class="v">${S[k]}</div>
     <div class="row2"><button data-act="cnt" data-k="${k}" data-d="-1" aria-label="Menos ${lb}">−</button><button data-act="cnt" data-k="${k}" data-d="1" aria-label="Mais ${lb}">+</button></div>${extra||''}</div>`;
@@ -568,7 +571,7 @@ function renderMapa(){
 }
 function tab(t){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));put(chave('fa-tab'),t);if(t==='campas')renderCampas();const w=$('.tabs .wrap'),q=$(`[data-tab="${t}"]:not(#pocAviso *)`);if(q&&w)w.scrollLeft=q.offsetLeft-(w.clientWidth-q.offsetWidth)/2}
 const nums=s=>[...new Set((s.match(/\d+/g)||[]).map(Number).filter(n=>n>0))];
-const vaiPara=p=>{if(!p||p===S.par||busy)return;act(()=>{liga(S.par,p);S.parH=[S.par,...S.parH.filter(x=>x!==S.par&&x!==p)].slice(0,60);S.par=p;S.and++});chega(p)};
+const vaiPara=p=>{if(!p||p===S.par||busy)return;act(()=>{liga(S.par,p);S.parH=[S.par,...S.parH.filter(x=>x!==S.par&&x!==p)].slice(0,60);S.par=p;S.and++;if(S.vit){S.vit=null;if(!S.inim.some(f=>f.e>0))S.inim=[]}});chega(p)};
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -591,6 +594,7 @@ document.addEventListener('click',e=>{
   else if(a==='parAll'){parAll=!parAll;render()}
   else if(a==='parClear')act(()=>{S.parH=[];parAll=false})
   else if(a&&a.startsWith('ev'))evAcao(a,b)
+  else if(a==='vitIr'){vaiPara(p);scrollTo({top:0})}
   else if(a==='morri'){if(!morto())act(()=>{S.fim=1})}
   else if(a==='verFim')abreFim(1)
   else if(a==='fimCa'){$('#dFim').close();caT=0;tab('campas');$('#p-campas').scrollIntoView({block:'start'})}
@@ -649,7 +653,7 @@ $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!
   BK=o.livro;put(kS(),o.ficha);put(kM(),o.mapa||{n:{},e:[]});put(kG(),o.sugestoes||{});put(chave('fa-livro'),BK);carrega();render();$('#impMsg').textContent='Importado: '+BOOKS[BK].t+'.'}
   catch(x){$('#impMsg').textContent='Este ficheiro não parece uma cópia desta ficha.'}e.target.value=''});
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.matches('#evF select[data-l=k]')&&ED.t!=='comerciante'){evLe();evForm();return}
+  if(t.matches('#evF select[data-g=i][data-l=k]')&&ED.t!=='comerciante'){evLe();evForm();return}
   if(t.id==='livro'){if(busy){t.value=BK;return}save();BK=t.value;abre();talvezCria()}
   else if(t.dataset.ini){const k=t.dataset.ini,v=Math.max(0,parseInt(t.value)||0);act(()=>{S[k][0]=v;if(CAP[k])setSt(k,S[k][1]);addLog(`${NOME[k]} inicial passa a ${v}.`)})}
   else if(t.dataset.val){const k=t.dataset.val,i=+t.dataset.i,v=t.value===''?'':Math.max(0,parseInt(t.value)||0);act(()=>{S[k][i].v=v},`${S[k][i].n}: ${v===''?'sem valor':v+' moedas'}. Total: ${soma(k)-(+S[k][i].v||0)+(+v||0)} moedas.`)}
@@ -664,8 +668,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   else if(f.id==='pfNovo'){const n=$('#pfNome').value.trim();if(!n)return;const id=Date.now().toString(36);PF.push({id,n});$('#pfNome').value='';mudaPerfil(id);$('#dPerfis').close();abreAjuda()}
   else if(f.id==='pfMuda'){const n=f.querySelector('input').value.trim();if(!n)return;PF.find(q=>q.id===f.dataset.id).n=n;savePF();abrePerfis();render()}
   else if(f.id==='parForm'){vaiPara(parseInt($('#parIn').value));$('#parIn').blur()}
-  else if(f.id==='evF'){evLe();const e=ED;if(e.novo&&(M.n[evP]||{}).ev){const i=$('#evPar');i.setCustomValidity('Este parágrafo já tem um momento.');i.reportValidity();i.oninput=()=>i.setCustomValidity('');return}delete e.novo;e.f=e.t==='monstro'?e.f.filter(x=>x.n&&x.h!==''&&x.e):[];e.i=e.t==='comerciante'||e.t==='tesouro'||e.t==='chave'?e.i.filter(x=>x.n).map(x=>({n:x.n,q:+x.q||0,k:x.k||'obj'})):[];
-    act(()=>{const n=nd(evP);n.ev=e;n.v=1;addLog(`Momento no § ${evP}: ${e.nm||EV[e.t].l}.`)},'Momento guardado. Aparece sempre que chegares a este parágrafo.');if(e.t==='chave'||evP===S.par)evVer(evP);else $('#dEv').close()}
+  else if(f.id==='evF'){evLe();const e=ED;if(e.novo&&(M.n[evP]||{}).ev){const i=$('#evPar');i.setCustomValidity('Este parágrafo já tem um momento.');i.reportValidity();i.oninput=()=>i.setCustomValidity('');return}delete e.novo;const G=BL[e.t],tem=g=>G.includes(g)?e[g]:[];e.a=tem('a').filter(x=>x.q).map(x=>({k:x.k,q:(x.s==='-'?-1:1)*x.q}));e.f=tem('f').filter(x=>x.n&&x.h!==''&&x.e);e.i=tem('i').filter(x=>x.n).map(x=>({n:x.n,q:+x.q||0,k:x.k||'obj'}));if(!e.f.length)e.v='';
+    act(()=>{const n=nd(evP);n.ev=e;n.v=1;if(e.v&&!n.s.includes(e.v))n.s.push(e.v);addLog(`Momento no § ${evP}: ${e.nm||EV[e.t].l}.`)},'Momento guardado. Aparece sempre que chegares a este parágrafo.');if(e.t==='chave'||evP===S.par)evVer(evP);else $('#dEv').close()}
   else if(f.id==='saiForm'){const s=nums($('#saiIn').value);act(()=>{const n=nd(S.par);n.v=1;n.s=s});$('#saiIn').blur()}
   else if(f.id==='fArma'){const n=$('#arN').value.trim(),q=Math.max(0,parseInt($('#arB').value)||0);if(!n)return;act(()=>{const o=S.hab[1];setSt('hab',o+q);S.arma={n,b:q,ap:S.hab[1]-o};addLog(`Pegou em ${n} (+${q}): Perícia ${S.hab[1]}.`)},`Pegaste em ${n}.`)}
   else if(f.id==='addFoe'){const n=$('#fN').value.trim(),h=parseInt($('#fH').value),en=parseInt($('#fE').value);if(!n||!h||!en)return;act(()=>{S.inim.push({n,h,e:en});S.alvo=S.inim.length-1;S.ult=null;addLog(`Combate: ${n} (Perícia ${h}, Força ${en}).`)});f.reset()}
@@ -708,6 +712,7 @@ const FIM={
  'generico':()=>cena(LUA+CHAO+'<path d="M118 158V88a42 42 0 0 1 84 0v70z" fill="#a59d93" stroke="#4d4640" stroke-width="4"/><path d="M160 72v44M144 88h32" stroke="#4d4640" stroke-width="7"/>','Lápide ao luar')};
 // imagens dos momentos-chave
 const CH={
+ emboscada:{l:'Emboscada',a:()=>EV.monstro.a()},
  estrela:{l:'Acontecimento',a:()=>cena('<circle cx="160" cy="90" r="80" fill="var(--titc)" opacity=".16"/><circle cx="160" cy="90" r="52" fill="var(--titc)" opacity=".22"/><path d="M160 22l13 50 46-22-29 42 48 16-52 6 12 48-38-34-38 34 12-48-52-6 48-16-29-42 46 22z" fill="var(--titc)" stroke="#0006" stroke-width="2"/>','Estrela brilhante')},
  maleita:{l:'Maleita',a:()=>cena('<circle cx="160" cy="88" r="66" fill="var(--titc)" opacity=".9"/><circle cx="136" cy="66" r="9" opacity=".12"/><circle cx="186" cy="112" r="13" opacity=".12"/><path d="M160 172c-30 0-46-14-46-30 0-20 26-24 46-46 20 22 46 26 46 46 0 16-16 30-46 30z" fill="#0b0810"/><ellipse cx="106" cy="104" rx="15" ry="21" transform="rotate(-24 106 104)" fill="#0b0810"/><ellipse cx="138" cy="72" rx="15" ry="23" transform="rotate(-8 138 72)" fill="#0b0810"/><ellipse cx="182" cy="72" rx="15" ry="23" transform="rotate(8 182 72)" fill="#0b0810"/><ellipse cx="214" cy="104" rx="15" ry="21" transform="rotate(24 214 104)" fill="#0b0810"/><path d="M94 86l-6-20 17 14zM128 50l2-22 14 18zM176 46l14-18 2 22zM215 80l17-14-6 20z" fill="#0b0810"/>','Pegada de fera diante da lua cheia')},
  sino:{l:'Relíquia',a:()=>cena('<circle cx="160" cy="92" r="82" fill="var(--titc)" opacity=".16"/><path d="M150 22a10 10 0 0 1 20 0v12h-20z" fill="none" stroke="#c89a3a" stroke-width="7"/><path d="M104 136q14-14 16-50 4-52 40-52t40 52q2 36 16 50z" fill="#d9ab48" stroke="#6b4a12" stroke-width="4"/><path d="M130 118q6-20 8-44" stroke="#fff3c8" stroke-width="7" stroke-linecap="round" opacity=".7" fill="none"/><path d="M96 136h128v10H96z" fill="#b98a2e" stroke="#6b4a12" stroke-width="3"/><circle cx="160" cy="156" r="11" fill="#8a651d"/><path d="M144 98h34M148 110h26" stroke="#6b4a12" stroke-width="4" stroke-linecap="round"/><path d="M78 74q-14 22 0 44M62 62q-24 34 0 68M242 74q14 22 0 44M258 62q24 34 0 68" stroke="var(--titc)" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>','Sino antigo a ressoar')},
@@ -729,7 +734,7 @@ const EV={
  pista:{l:'Pista',a:()=>cena('<path d="M66 38h150v112H66z" fill="var(--d1)"/><path d="M58 30h166a9 9 0 0 1 0 18H58a9 9 0 0 1 0-18zM58 140h166a9 9 0 0 1 0 18H58a9 9 0 0 1 0-18z" fill="var(--d2)" stroke="var(--d3)" stroke-width="2"/><path d="M86 66h96M86 82h110M86 98h70M86 114h50" stroke="var(--d3)" stroke-width="5" stroke-linecap="round"/><circle cx="208" cy="104" r="30" fill="#bfe4ee" fill-opacity=".55" stroke="#2c2c34" stroke-width="8"/><path d="M230 128l30 32" stroke="#6d4323" stroke-width="13" stroke-linecap="round"/><path d="M192 94q6-12 18-12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>','Pergaminho e lupa')}};
 // quem deu o último golpe, só se foi neste parágrafo
 const algoz=()=>{const u=S.ult;return u&&u.t==='levou'&&u.p===S.par&&S.inim[u.i]||null};
-const epitafio=()=>{const f=algoz();return S.fim?'Fim misterioso':S.ene[1]>0?'Morreu de susto':S.cau?'Armadilha: '+S.cau:f?(S.ult.fuga?'Não escapou de ':'Perdeu contra ')+f.n:'Ficou sem forças'};
+const epitafio=()=>{const f=algoz();return S.fim?'Fim misterioso':S.ene[1]>0?'Morreu de susto':S.cau?S.cau:f?(S.ult.fuga?'Não escapou de ':'Perdeu contra ')+f.n:'Ficou sem forças'};
 function campa(id){return{id,n:S.nome||'Sem nome',q:S.and+1,p:S.par,c:epitafio(),k:S.mt,d:new Date().toLocaleDateString('pt-PT')}}
 const pars=q=>q===1?'1 parágrafo':q+' parágrafos';
 const tipoC=q=>q>=50?'mausoleu':q>=15?'lapide':'cruz';
@@ -747,7 +752,7 @@ function caVer(id,b){const c=((b===BK?M:get(chave('fa-mapa-'+b),{})).c||[]).find
     ${b===BK?`<form id="caForm" data-id="${id}"><label class="field">Nome<input id="caN" maxlength="60" value="${esc(c.n)}"></label><label class="field">Causa da morte<input id="caC" maxlength="90" value="${esc(c.c)}"></label><div class="line"><button class="pri">Gravar na pedra</button><button type="button" data-act="evX">Fechar</button><button type="button" data-act="caDel" data-id="${id}">Remover campa</button></div></form>`:`<p><i>${esc(c.c)}</i></p><button data-act="evX">Fechar</button>`}`)}
 function causa(){const f=algoz(),u=S.ult;
   if(S.fim)return'A aventura acabou aqui';
-  if(S.ene[1]<=0&&S.cau)return'Armadilha fatal: '+esc(S.cau);
+  if(S.ene[1]<=0&&S.cau)return'Não resististe. '+esc(S.cau);
   if(S.ene[1]<=0)return f?(u.fuga?`Caíste ao fugir de ${esc(f.n)}`:`${esc(f.n)} derrotou-te em combate`):'A tua Força chegou a 0';
   return'O teu Medo chegou ao máximo: morreste de susto'}
 function abreFim(forca){if(!forca&&!opt('fim'))return;const u=S.ult;
@@ -758,47 +763,60 @@ function abreFim(forca){if(!forca&&!opt('fim'))return;const u=S.ult;
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('#dFim').showModal();$('#dFim').scrollTop=0}
 // momentos: criados por quem joga, guardados no mapa deste livro
 let evP=0,ED=null;const moe=n=>n+(+n===1?' moeda':' moedas');
-const chega=p=>{const n=M.n[p];if(n&&n.ev&&opt('momentos')&&!morto())evVer(p)};
+const chega=p=>{if(S.ap&&S.ap[p+':a']){delete S.ap[p+':a'];save()}const n=M.n[p];if(n&&n.ev&&opt('momentos')&&!morto())evVer(p)};
 const evDlg=h=>{$('#evIn').innerHTML=h;if(!$('#dEv').open)$('#dEv').showModal()};
 const KI={obj:'Objecto',info:'Informação',ref:'Refeição'};
-function evVer(p){evP=p;const n=M.n[p],e=n.ev,b=BOOKS[BK],aqui=p===S.par,ap=i=>(S.ap||{})[p+':'+i];let ac='';
-  if(aqui&&!morto()){
-    if(e.t==='monstro'&&e.f.length)ac=`<button class="pri" data-act="evLuta">Lutar</button>`;
-    if(e.t==='comerciante')ac=`<div class="note">Tens ${moe(S.ouro)}.</div>`+e.i.map((x,i)=>`<button data-act="evCompra" data-i="${i}"${x.q>S.ouro?' disabled':''}><b>${esc(x.n)}</b> · ${moe(x.q)}${x.k!=='obj'?` <small>(${KI[x.k].toLowerCase()})</small>`:''}</button>`).join('');
-    if(e.t==='tesouro'&&e.o&&!b.semOuro)ac=(1?`<button data-act="evApanha" data-i="o"${ap('o')?' disabled':''}>${ap('o')?'✓ ':'Apanhar '}<b>${moe(e.o)}</b></button>`:'');
-    if(e.t==='armadilha')ac=(e.q?`<button data-act="evDano">${e.k==='med'?'Ganhar':'Perder'} <b>${e.q} de ${NOME[e.k]}</b></button>`:'')+'<button data-act="evSorte">Testar a Sorte</button>'}
-  if((e.t==='chave'||e.t==='tesouro'&&aqui)&&!morto())ac+=(e.i||[]).map((x,i)=>`<button data-act="evApanha" data-i="${i}"${ap(i)?' disabled':''}>${ap(i)?'✓ ':'Apanhar '}<b>${esc(x.n)}</b>${x.k==='arma'&&x.q?` · +${x.q} de Perícia`:''}</button>`).join('');
-  if(e.t==='chave'&&e.m&&!morto()){const j=S.aflic.some(x=>x.n===e.m);ac+=`<button class="${j?'':'pri'}" data-act="evMal"${j?' disabled':''}>${j?`✓ Tens <b>${esc(e.m)}</b>`:`Ficar com <b>${esc(e.m)}</b>`}</button>`}
-  const f=e.t==='monstro'?`<ul>${e.f.map(x=>`<li><b>${esc(x.n)}</b> · Perícia ${x.h} · Força ${x.e}</li>`).join('')}</ul>`:'';
-  evDlg(EV[e.t].a(e)+`<h2 id="evT">${esc(e.nm||EV[e.t].l)}</h2><p class="note">§ ${p} · ${EV[e.t].l}</p>${e.tx?`<p class="txt">${esc(e.tx)}</p>`:''}${f}${ac?`<div class="acoes">${ac}</div>`:''}
+// cada tipo combina blocos: a = pontos a ganhar ou perder, f = criaturas, i = objectos ou artigos
+const BL={chave:['a','f','i'],monstro:['a','f'],armadilha:['a'],tesouro:['a','i'],comerciante:['i'],pista:[]};
+const linha=(g,t)=>g==='a'?{k:'ene',s:'-',q:''}:g==='f'?{n:'',h:'',e:''}:{n:'',q:'',k:t==='comerciante'?'obj':temTes()?'tes':'inv'};
+const efeitos=e=>(e.a||(e.q?[{k:e.k,q:(e.k==='med'?1:-1)*e.q}]:[])).filter(x=>S[x.k]);
+const efTxt=L=>L.map(x=>`${x.q<0?'Perder':'Ganhar'} <b>${Math.abs(x.q)} de ${NOME[x.k]}</b>`).join(' · ');
+function evVer(p){evP=p;const n=M.n[p],e=n.ev,b=BOOKS[BK],aqui=p===S.par,ok=!morto(),ap=i=>(S.ap||{})[p+':'+i],ef=efeitos(e),F=e.f||[];let ac='';
+  if(ef.length&&aqui&&ok)ac+=`<button class="${ap('a')?'':'pri'}" data-act="evPts"${ap('a')?' disabled':''}>${ap('a')?'✓ ':''}${efTxt(ef)}</button>`;
+  if(e.t==='armadilha'&&aqui&&ok)ac+='<button data-act="evSorte">Testar a Sorte</button>';
+  if(e.t==='comerciante'&&aqui&&ok)ac+=`<div class="note">Tens ${moe(S.ouro)}.</div>`+e.i.map((x,i)=>`<button data-act="evCompra" data-i="${i}"${x.q>S.ouro?' disabled':''}><b>${esc(x.n)}</b> · ${moe(x.q)}${x.k!=='obj'?` <small>(${KI[x.k].toLowerCase()})</small>`:''}</button>`).join('');
+  if(e.t==='tesouro'&&e.o&&!b.semOuro&&aqui&&ok)ac+=`<button data-act="evApanha" data-i="o"${ap('o')?' disabled':''}>${ap('o')?'✓ ':'Apanhar '}<b>${moe(e.o)}</b></button>`;
+  if((e.t==='chave'||e.t==='tesouro'&&aqui)&&ok)ac+=(e.i||[]).map((x,i)=>`<button data-act="evApanha" data-i="${i}"${ap(i)?' disabled':''}>${ap(i)?'✓ ':'Apanhar '}<b>${esc(x.n)}</b>${x.k==='arma'&&x.q?` · +${x.q} de Perícia`:''}</button>`).join('');
+  if(e.t==='chave'&&e.m&&ok){const j=S.aflic.some(x=>x.n===e.m);ac+=`<button class="${j?'':'pri'}" data-act="evMal"${j?' disabled':''}>${j?`✓ Tens <b>${esc(e.m)}</b>`:`Ficar com <b>${esc(e.m)}</b>`}</button>`}
+  if(F.length&&aqui&&ok)ac+=`<button class="${ef.length&&!ap('a')?'':'pri'}" data-act="evLuta">⚔ Lutar</button>`;
+  const f=F.length?`<ul>${F.map(x=>`<li><b>${esc(x.n)}</b> · Perícia ${x.h} · Força ${x.e}</li>`).join('')}</ul>${e.v?`<p>Se venceres, vais para o <b>§ ${e.v}</b>.</p>`:''}`:'';
+  evDlg(EV[e.t].a(e)+`<h2 id="evT">${esc(e.nm||EV[e.t].l)}</h2><p class="note">§ ${p} · ${EV[e.t].l}</p>${e.tx?`<p class="txt">${esc(e.tx)}</p>`:''}${ef.length&&!aqui?`<p>${efTxt(ef)}</p>`:''}${f}${ac?`<div class="acoes">${ac}</div>`:''}
     ${aqui&&n.s.length?`<div class="chips all" style="padding:0 0 12px"><span class="ph">Ir para:</span>${n.s.map(x=>chip(x)).join('')}</div>`:''}
     <div class="line" style="margin:0"><button class="${ac?'':'pri'}" data-act="evX">Fechar</button><button data-act="evEd">✎ Editar</button><button data-act="evOff">Desligar pop-ups</button></div>`)}
-function evEdita(p){evP=p;const e=(M.n[p]||{}).ev;ED=e?JSON.parse(JSON.stringify(e)):{novo:1,t:'chave',im:'estrela',m:'',nm:'',tx:'',f:[],i:[],o:0,k:'ene',q:0};evForm()}
-function evForm(){const e=ED,b=BOOKS[BK],num=(k,i,v,l)=>`<input type="number" inputmode="numeric" min="0" data-l="${k}" data-i="${i}" value="${esc(v)}" placeholder="${l}" aria-label="${l}">`;let x='';
-  if(e.t==='chave')x=`<div class="note">Imagem</div><div class="tipos">${Object.keys(CH).map(k=>`<button type="button" data-act="evImg" data-k="${k}" aria-pressed="${k===(e.im||'estrela')}">${CH[k].l}</button>`).join('')}</div><label class="field">${T('aflic')} (se ganhares alguma)<input id="evMl" maxlength="60" value="${esc(e.m||'')}" placeholder="Ex.: febre das cavernas"></label>`;
-  if(e.t==='monstro')x='<div class="note">Criatura, Perícia e Força</div>'+e.f.map((f,i)=>`<div class="lin"><input data-l="n" data-i="${i}" value="${esc(f.n)}" placeholder="Nome" aria-label="Nome da criatura">${num('h',i,f.h,'P')}${num('e',i,f.e,'F')}<button type="button" data-act="evMenos" data-i="${i}" aria-label="Retirar">×</button></div>`).join('')+'<button type="button" data-act="evMais">+ Criatura</button>';
-  if(e.t==='comerciante')x='<div class="note">O que vende e a que preço</div>'+e.i.map((f,i)=>`<div class="lin com"><input data-l="n" data-i="${i}" value="${esc(f.n)}" placeholder="Artigo" aria-label="Artigo">${num('q',i,f.q,'Preço')}<button type="button" data-act="evMenos" data-i="${i}" aria-label="Retirar">×</button><select data-l="k" data-i="${i}" aria-label="Tipo de artigo">${Object.keys(KI).filter(k=>k!=='ref'||!b.semProv).map(k=>`<option value="${k}"${f.k===k?' selected':''}>${KI[k]}</option>`).join('')}</select></div>`).join('')+'<button type="button" data-act="evMais">+ Artigo</button>';
-  if(e.t==='tesouro')x=(b.semOuro?'':`<label class="field">Moedas de ouro<input type="number" inputmode="numeric" min="0" id="evO" value="${e.o||''}"></label>`);
-  if(e.t==='tesouro'||e.t==='chave')x+='<div class="note">Objectos que encontras</div>'+e.i.map((f,i)=>{const k=tipoO(f);return`<div class="lin com${k==='arma'?'':' um'}"><input data-l="n" data-i="${i}" value="${esc(f.n)}" placeholder="Objecto" aria-label="Objecto">${k==='arma'?num('q',i,f.q||'','+P'):''}<button type="button" data-act="evMenos" data-i="${i}" aria-label="Retirar">×</button><select data-l="k" data-i="${i}" aria-label="Para onde vai">${Object.entries(KO()).map(([q,l])=>`<option value="${q}"${k===q?' selected':''}>${l}</option>`).join('')}</select></div>`}).join('')+'<button type="button" data-act="evMais">+ Objecto</button>'+(e.i.some(f=>f.k==='arma')?'<p class="note">Em +P escreve os pontos de Perícia que a arma dá.</p>':'');
-  if(e.t==='armadilha')x=`<div class="row2"><label class="field">Atributo<select id="evK">${STATS().map(k=>`<option value="${k}"${e.k===k?' selected':''}>${NOME[k]}</option>`).join('')}</select></label><label class="field">Pontos<input type="number" inputmode="numeric" min="0" id="evQ" value="${e.q||''}"></label></div>`;
+function evEdita(p){evP=p;const e=(M.n[p]||{}).ev;
+  if(e){ED=JSON.parse(JSON.stringify(e));ED.a=efeitos(e).map(x=>({k:x.k,s:x.q<0?'-':'+',q:Math.abs(x.q)}));ED.f=ED.f||[];ED.i=ED.i||[];delete ED.k;delete ED.q}
+  else ED={novo:1,t:'chave',im:'estrela',m:'',nm:'',tx:'',a:[],f:[],i:[],o:0,v:''};evForm()}
+function evForm(){const e=ED,b=BOOKS[BK],G=BL[e.t],opc=(L,v)=>L.map(([q,l])=>`<option value="${q}"${q===v?' selected':''}>${l}</option>`).join('');
+  const num=(g,k,i,v,l)=>`<input type="number" inputmode="numeric" min="0" data-g="${g}" data-l="${k}" data-i="${i}" value="${esc(v)}" placeholder="${l}" aria-label="${l}">`,
+    nome=(g,i,v,l)=>`<input data-g="${g}" data-l="n" data-i="${i}" value="${esc(v)}" placeholder="${l}" aria-label="${l}">`,tira=(g,i)=>`<button type="button" data-act="evMenos" data-g="${g}" data-i="${i}" aria-label="Retirar">×</button>`,
+    sel=(g,k,i,L,v,l)=>`<select data-g="${g}" data-l="${k}" data-i="${i}" aria-label="${l}">${opc(L,v)}</select>`,mais={a:'+ Pontos',f:'+ Criatura',i:e.t==='comerciante'?'+ Artigo':'+ Objecto'};let x='';
+  if(e.t==='chave')x+=`<div class="note">Imagem</div><div class="tipos">${Object.keys(CH).map(k=>`<button type="button" data-act="evImg" data-k="${k}" aria-pressed="${k===(e.im||'estrela')}">${CH[k].l}</button>`).join('')}</div>`;
+  if(e.t==='tesouro'&&!b.semOuro)x+=`<label class="field">Moedas de ouro<input type="number" inputmode="numeric" min="0" id="evO" value="${e.o||''}"></label>`;
+  for(const g of G){const L=e[g];if(!L.length)continue;
+    if(g==='a')x+='<div class="note">Pontos que ganhas ou perdes</div>'+L.map((f,i)=>`<div class="lin pts">${sel('a','s',i,[['-','Perder'],['+','Ganhar']],f.s,'Perder ou ganhar')}${num('a','q',i,f.q,'Pontos')}${sel('a','k',i,STATS().map(k=>[k,NOME[k]]),f.k,'Atributo')}${tira('a',i)}</div>`).join('');
+    if(g==='f')x+='<div class="note">Criatura, Perícia e Força</div>'+L.map((f,i)=>`<div class="lin">${nome('f',i,f.n,'Nome')}${num('f','h',i,f.h,'P')}${num('f','e',i,f.e,'F')}${tira('f',i)}</div>`).join('')+`<label class="field">Se venceres, vais para o §<input type="number" inputmode="numeric" min="1" id="evV" value="${e.v||''}" placeholder="Opcional"></label>`;
+    if(g==='i'&&e.t==='comerciante')x+='<div class="note">O que vende e a que preço</div>'+L.map((f,i)=>`<div class="lin com">${nome('i',i,f.n,'Artigo')}${num('i','q',i,f.q,'Preço')}${tira('i',i)}${sel('i','k',i,Object.entries(KI).filter(([k])=>k!=='ref'||!b.semProv),f.k,'Tipo de artigo')}</div>`).join('');
+    else if(g==='i')x+='<div class="note">Objectos que encontras</div>'+L.map((f,i)=>{const k=tipoO(f);return`<div class="lin com${k==='arma'?'':' um'}">${nome('i',i,f.n,'Objecto')}${k==='arma'?num('i','q',i,f.q||'','+P'):''}${tira('i',i)}${sel('i','k',i,Object.entries(KO()),k,'Para onde vai')}</div>`}).join('')+(L.some(f=>f.k==='arma')?'<p class="note">Em +P escreve os pontos de Perícia que a arma dá.</p>':'')}
+  if(G.length)x+=`<div class="note">${e.t==='chave'?'O que acontece aqui? Junta o que precisares.':'Acrescentar'}</div><div class="tipos">${G.map(g=>`<button type="button" data-act="evMais" data-g="${g}">${mais[g]}</button>`).join('')}</div>`;
+  if(e.t==='chave')x+=`<label class="field">${T('aflic')} (se ganhares alguma)<input id="evMl" maxlength="60" value="${esc(e.m||'')}" placeholder="Ex.: febre das cavernas"></label>`;
   evDlg(`<h2 id="evT">${e.novo?'Novo momento':'Momento no § '+evP}</h2><div class="tipos">${Object.keys(EV).filter(k=>!(b.semOuro&&EV[k].semOuro)).map(k=>`<button type="button" data-act="evTipo" data-t="${k}" aria-pressed="${k===e.t}">${EV[k].l}</button>`).join('')}</div>
     <form id="evF">${e.novo?`<label class="field">Parágrafo<input id="evPar" type="number" inputmode="numeric" min="1" required value="${evP}"></label>`:''}<label class="field">Título<input id="evNm" maxlength="60" value="${esc(e.nm)}" placeholder="Ex.: ${{chave:'O segredo do moinho',monstro:'O guarda da ponte',comerciante:'O vendedor de segredos',armadilha:'O corredor falso',tesouro:'Uma lâmina na gaveta',pista:'A carta rasgada'}[e.t]}"></label>
     <label class="field">Descrição<textarea id="evTx" placeholder="Por palavras tuas…">${esc(e.tx)}</textarea></label>${x}
     <div class="line"><button class="pri">Guardar</button><button type="button" data-act="evX">Cancelar</button>${!e.novo?'<button type="button" data-act="evDel">Apagar</button>':''}</div></form>`)}
-function evLe(){const e=ED;if(!$('#evF'))return;e.nm=$('#evNm').value.trim();e.tx=$('#evTx').value.trim();const L=e.t==='monstro'?e.f:e.i;
-  document.querySelectorAll('#evF [data-l]').forEach(x=>{const o=L[+x.dataset.i];if(o)o[x.dataset.l]=x.type==='number'?(x.value===''?'':Math.max(0,parseInt(x.value)||0)):x.value.trim()});
-  if($('#evPar'))evP=parseInt($('#evPar').value)||evP;if($('#evMl'))e.m=$('#evMl').value.trim();if($('#evO'))e.o=Math.max(0,parseInt($('#evO').value)||0);if($('#evK')){e.k=$('#evK').value;e.q=Math.max(0,parseInt($('#evQ').value)||0)}}
+function evLe(){const e=ED;if(!$('#evF'))return;e.nm=$('#evNm').value.trim();e.tx=$('#evTx').value.trim();
+  document.querySelectorAll('#evF [data-l]').forEach(x=>{const o=e[x.dataset.g][+x.dataset.i];if(o)o[x.dataset.l]=x.type==='number'?(x.value===''?'':Math.max(0,parseInt(x.value)||0)):x.value.trim()});
+  if($('#evPar'))evP=parseInt($('#evPar').value)||evP;if($('#evMl'))e.m=$('#evMl').value.trim();if($('#evO'))e.o=Math.max(0,parseInt($('#evO').value)||0);if($('#evV'))e.v=parseInt($('#evV').value)||''}
 function evAcao(a,b){const i=b.dataset.i,e=evP&&M.n[evP]&&M.n[evP].ev;
   if(a==='evNovo'){const q=+b.dataset.p||S.par,n=M.n[q];sel=null;renderMapa();n&&n.ev?evVer(q):evEdita(q)}
   else if(a==='evVer')evVer(+b.dataset.p);
   else if(a==='evX')$('#dEv').close();
   else if(a==='evEd')evEdita(evP);
   else if(a==='evOff'){put(chave('fa-momentos'),0);$('#dEv').close();renderMapa();toast('Pop-ups desligados. Voltas a ligá-los no separador Mapa.')}
-  else if(a==='evTipo'){evLe();ED.t=b.dataset.t;if(ED.t==='monstro'&&!ED.f.length)ED.f.push({n:'',h:'',e:''});if(ED.t==='tesouro'&&!ED.i.length)ED.i.push({n:'',q:'',k:temTes()?'tes':'inv'});if(ED.t==='comerciante'&&!ED.i.length)ED.i.push({n:'',q:'',k:'obj'});evForm()}
-  else if(a==='evMais'){evLe();ED.t==='monstro'?ED.f.push({n:'',h:'',e:''}):ED.i.push({n:'',q:'',k:ED.t==='comerciante'?'obj':temTes()?'tes':'inv'});evForm();const l=document.querySelectorAll('#evF [data-l=n]');l[l.length-1].focus()}
-  else if(a==='evMenos'){evLe();(ED.t==='monstro'?ED.f:ED.i).splice(+i,1);evForm()}
+  else if(a==='evTipo'){evLe();const t=ED.t=b.dataset.t,g={monstro:'f',tesouro:'i',comerciante:'i',armadilha:'a'}[t];if(g&&!ED[g].length)ED[g].push(linha(g,t));evForm()}
+  else if(a==='evMais'){evLe();const g=b.dataset.g;ED[g].push(linha(g,ED.t));evForm();const l=document.querySelectorAll(`#evF [data-g=${g}][data-l=${g==='a'?'q':'n'}]`);l[l.length-1].focus()}
+  else if(a==='evMenos'){evLe();ED[b.dataset.g].splice(+i,1);evForm()}
   else if(a==='evDel'){act(()=>{delete M.n[evP].ev},'Momento apagado.');$('#dEv').close()}
-  else if(a==='evLuta'){act(()=>{S.inim=e.f.map(f=>({n:f.n,h:+f.h,e:+f.e}));S.alvo=0;S.ult=null;addLog('Combate: '+S.inim.map(f=>f.n).join(', ')+'.')});$('#dEv').close();tab('combate');$('#p-combate').scrollIntoView()}
+  else if(a==='evLuta'){act(()=>{S.inim=e.f.map(f=>({n:f.n,h:+f.h,e:+f.e}));S.alvo=0;S.ult=null;S.vit={p:evP,v:e.v||0};addLog('Combate: '+S.inim.map(f=>f.n).join(', ')+'.')});$('#dEv').close();tab('combate');$('#p-combate').scrollIntoView()}
   else if(a==='evCompra'){const x=e.i[i];if(x.q>S.ouro)return;act(()=>{S.ouro-=x.q;if(x.k==='ref')S.prov++;else if(x.k==='obj'){S.equip.push({n:x.n,v:x.q});lembra('equip',x.n)}addLog(`Comprou "${x.n}" por ${moe(x.q)}.`)},`Compraste ${x.n}. Tens ${moe(S.ouro-x.q)}.`);evVer(evP)}
   else if(a==='evApanha'){const x=e.i[i],arma=x&&x.k==='arma',q=arma?+x.q||0:0,velha=arma&&BOOKS[BK].armas&&S.arma,h=S.hab[1];
     act(()=>{S.ap=S.ap||{};S.ap[evP+':'+i]=1;
@@ -808,7 +826,7 @@ function evAcao(a,b){const i=b.dataset.i,e=evP&&M.n[evP]&&M.n[evP].ev;
       i==='o'?`Apanhaste ${moe(e.o)}.`:`Apanhaste ${x.n}.`+(velha?` ${velha.n} passa para o ${T('equip')}.`:'')+(q&&!velha&&h>=S.hab[0]?' A Perícia já estava no máximo.':''));evVer(evP)}
   else if(a==='evMal'){act(()=>{S.aflic.push({n:e.m,v:''});lembra('aflic',e.m);addLog(`${T('aflic')}: ficou com "${e.m}".`)},`Ficaste com ${e.m}. Está na Mochila.`);evVer(evP)}
   else if(a==='evImg'){evLe();ED.im=b.dataset.k;evForm()}
-  else if(a==='evDano'){$('#dEv').close();act(()=>{setSt(e.k,S[e.k][1]+(e.k==='med'?1:-1)*e.q);if(e.k==='ene'&&S.ene[1]<=0)S.cau=e.nm||'uma armadilha';addLog(`Armadilha: ${e.k==='med'?'+':'−'}${e.q} de ${NOME[e.k]}.`)})}
+  else if(a==='evPts'){const L=efeitos(e);act(()=>{S.ap=S.ap||{};S.ap[evP+':a']=1;for(const x of L)setSt(x.k,S[x.k][1]+x.q);if(S.ene[1]<=0)S.cau=(e.t==='armadilha'?'Armadilha: ':'')+(e.nm||EV[e.t].l);addLog(`${e.nm||EV[e.t].l}: ${L.map(x=>`${x.q<0?'−':'+'}${Math.abs(x.q)} de ${NOME[x.k]}`).join(', ')}.`)});if(morto())$('#dEv').close();else evVer(evP)}
   else if(a==='evSorte'){$('#dEv').close();scrollTo({top:0});lanca('sorte')}}
 // criação de personagem: automática ou passo a passo, como no livro
 let CR=null;
