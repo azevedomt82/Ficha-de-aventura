@@ -18,7 +18,7 @@ Não inclui texto, mapas nem ilustrações dos livros. Só tens as ferramentas; 
 - **Momentos**: marca um parágrafo como momento-chave, morte súbita, monstro, comerciante, armadilha, achado (tesouro, inventário ou arma) ou pista, com texto teu; ao voltares lá, abre um pop-up com ações. Ficam só no aparelho e desligam-se por perfil.
   Um momento pode combinar pontos em vários atributos, combate, objectos e o parágrafo para onde vais se venceres.
 - **Fim da aventura**: ecrã próprio de cada livro, com botão "Morri aqui".
-- **Cenário vivo**: cada livro tem efeitos próprios; na Mansão o ecrã escurece com o Medo, no Vampiro a vela segue a Fé e na Cidade acendem-se janelas à medida que exploras. Desliga-se por perfil.
+- **Cenário vivo**: cada livro tem efeitos próprios; na Montanha de Fogo a lava desce à medida que exploras, na Mansão o ecrã escurece com o Medo, no Vampiro a vela segue a Fé e na Cidade acendem-se janelas à medida que exploras. Desliga-se por perfil.
 - **Cemitério**: uma campa por herói caído, com nome, parágrafos andados e causa da morte.
 - **Notas**, **diário** automático e **desfazer**.
 - **Perfis**: várias pessoas no mesmo aparelho, cada uma com as suas partidas, sem palavra-passe.
@@ -45,6 +45,8 @@ No `index.html`, junta uma entrada ao objecto `BOOKS`:
 Opcionais: `pocoes: true` (escolha de poção com duas doses; `doses: 1` para uma só), `listas` (que listas da mochila mostrar), `termos` (nomes próprios da edição), `parte` (pontos de partida diferentes do inicial), `armas` (registo de arma com bónus de Perícia), `semProv` e `semOuro` (esconder provisões e moedas) e `cor` (cor da barra do telemóvel). As cores de cada livro estão no CSS, em `:root[data-livro=id-do-livro]`.
 
 Depois de alterar ficheiros, muda a versão `V` no `sw.js` para os telemóveis receberem a actualização.
+
+Um endereço com `?livro=1` abre a ficha já nesse número da colecção, enquanto o aparelho não tiver outra escolha guardada.
 
 ## Publicar
 
