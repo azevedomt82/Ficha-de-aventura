@@ -178,8 +178,8 @@ h3{font-family:"Alegreya SC";font-size:19px;margin:18px 0 8px}
   <p class="note" id="capNote"></p>
   <div class="line"><button data-act="novaAsk">Nova personagem…</button></div>
   <h3>Cópia de segurança</h3>
-  <p class="note">Tudo fica guardado neste aparelho. Para passar para outro, exporta aqui e importa lá. Inclui a personagem, o mapa e as sugestões deste livro. Importar substitui a partida desse livro no perfil que estiver escolhido.</p>
-  <div class="line"><button data-act="exportar">Exportar</button><button data-act="importar">Importar…</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
+  <p class="note">Tudo fica guardado neste aparelho. Para passar para outro, exporta aqui e importa lá. <b>Exportar tudo</b> leva todos os livros deste perfil: personagens, mapas, momentos, cemitério e notas.</p>
+  <div class="line"><button class="pri" data-act="exportar" data-t="1">Exportar tudo</button><button data-act="exportar">Só este livro</button><button data-act="importar">Importar…</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
   <div id="impMsg" class="note"></div>
 </section>
 
@@ -706,8 +706,12 @@ document.addEventListener('click',e=>{
   else if(a==='feVai'){$('#dFe').close();scrollTo({top:0});lanca('fe',feM)}
   else if(a==='novaAsk'){if(!busy)abreCria()}
   else if(a&&a.startsWith('cr'))criaAcao(a,b)
-  else if(a==='exportar'){const data=JSON.stringify({app:'ficha-de-aventura',v:1,livro:BK,ficha:S,mapa:M,sugestoes:SUG},null,1);
-    const u=URL.createObjectURL(new Blob([data],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=`aventura-${BK}-${new Date().toLocaleDateString('pt-PT').replace(/\//g,'-')}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#impMsg').textContent='Ficheiro exportado.'}
+  else if(a==='exportar'){save();const td=!!b.dataset.t,L=td?livrosGuardados():{},q=Object.keys(L).length;
+    const data=JSON.stringify(td?{app:'ficha-de-aventura',v:2,perfil:perfil().n,livro:BK,livros:L}:{app:'ficha-de-aventura',v:1,livro:BK,ficha:S,mapa:M,sugestoes:SUG},null,1);
+    const u=URL.createObjectURL(new Blob([data],{type:'application/json'})),l=document.createElement('a'),lp=perfil().n.normalize('NFD').replace(/[^\w ]/g,'').trim().replace(/ +/g,'-')||'perfil';l.href=u;l.download=`aventura-${td?'tudo-'+lp:BK}-${new Date().toLocaleDateString('pt-PT').replace(/\//g,'-')}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#impMsg').textContent=td?`Exportado: ${q===1?'1 livro':q+' livros'} de ${perfil().n}.`:'Ficheiro exportado.'}
+  else if(a==='impSim'){const o=IMP;IMP=null;if(!o)return;for(const[id,x]of Object.entries(o.livros)){put(chave('fa-ficha-'+id),x.ficha);put(chave('fa-mapa-'+id),x.mapa||{n:{},e:[]});put(chave('fa-sug-'+id),x.sugestoes||{})}
+    BK=o.livros[o.livro]?o.livro:Object.keys(o.livros)[0];put(chave('fa-livro'),BK);carrega();render();$('#impMsg').textContent='Está tudo importado. Boa aventura!'}
+  else if(a==='impNao'){IMP=null;$('#impMsg').textContent='Não se importou nada.'}
   else if(a==='importar')$('#impFile').click();
   else if(a==='perfis'){if(!busy)abrePerfis()}
   else if(a==='pfFechar')$('#dPerfis').close();
@@ -722,7 +726,11 @@ document.addEventListener('click',e=>{
   else if(a==='ajSeg'){if(ajI<AJ.length-1){ajI++;renderAjuda()}else $('#dAjuda').close()}
   else if(a==='ajFim')$('#dAjuda').close();
 });
+let IMP=null;
+const livrosGuardados=()=>{const L={};for(const id in BOOKS){const f=get(chave('fa-ficha-'+id),null);if(f&&f.hab&&!f.nv)L[id]={ficha:f,mapa:get(chave('fa-mapa-'+id),{n:{},e:[]}),sugestoes:get(chave('fa-sug-'+id),{})}}return L};
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());
+  if(o.app==='ficha-de-aventura'&&o.livros){o.livros=Object.fromEntries(Object.entries(o.livros).filter(([k,x])=>Object.hasOwn(BOOKS,k)&&x&&x.ficha&&x.ficha.hab));const N=Object.keys(o.livros),T0=livrosGuardados(),sub=N.filter(k=>T0[k]);if(!N.length)throw 0;IMP=o;
+    $('#impMsg').innerHTML=`<div class="confirm"><p style="margin:0 0 8px">Cópia de <b>${esc(o.perfil||'outro perfil')}</b>, com ${N.length===1?'1 livro':N.length+' livros'}: ${N.map(k=>esc(BOOKS[k].t)).join(', ')}.</p><p style="margin:0 0 10px">Vai para o perfil <b>${esc(perfil().n)}</b>. ${sub.length?`<b>Substitui</b> o que lá tens em: ${sub.map(k=>esc(BOOKS[k].t)).join(', ')}.`:'Não substitui nada.'}</p><div class="line" style="margin:0"><button class="pri" data-act="impSim">Importar</button><button data-act="impNao">Cancelar</button></div></div>`;e.target.value='';return}
   if(o.app!=='ficha-de-aventura'||!BOOKS[o.livro]||!o.ficha||!o.ficha.hab)throw 0;
   BK=o.livro;put(kS(),o.ficha);put(kM(),o.mapa||{n:{},e:[]});put(kG(),o.sugestoes||{});put(chave('fa-livro'),BK);carrega();render();$('#impMsg').textContent='Importado: '+BOOKS[BK].t+'.'}
   catch(x){$('#impMsg').textContent='Este ficheiro não parece uma cópia desta ficha.'}e.target.value=''});

@@ -25,7 +25,7 @@ Não inclui texto, mapas nem ilustrações dos livros. Só tens as ferramentas; 
 - **Ajuda** em seis passos, que aparece na primeira vez de cada perfil.
 - **Computador**: a partir de 1000 px de largura, dados e parágrafo ficam numa coluna fixa e os pontos sempre à vista. Atalhos: `1`, `2`, `S`, `F`, `A`, `P` e `Ctrl+Z`.
 - **Estante** na primeira visita de cada perfil, para escolher o livro.
-- **Cópia de segurança**: exportar/importar um ficheiro `.json` para mudar de aparelho.
+- **Cópia de segurança**: exportar/importar um ficheiro `.json` para mudar de aparelho, com todos os livros do perfil ou só o actual.
 - Funciona **sem rede** e pode ser **instalada no ecrã inicial** (PWA).
 
 Os dados ficam só no browser do aparelho (localStorage).
