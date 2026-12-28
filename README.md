@@ -23,6 +23,8 @@ Não inclui texto, mapas nem ilustrações dos livros. Só tens as ferramentas; 
 - **Notas**, **diário** automático e **desfazer**.
 - **Perfis**: várias pessoas no mesmo aparelho, cada uma com as suas partidas, sem palavra-passe.
 - **Ajuda** em seis passos, que aparece na primeira vez de cada perfil.
+- **Computador**: a partir de 1000 px de largura, dados e parágrafo ficam numa coluna fixa e os pontos sempre à vista. Atalhos: `1`, `2`, `S`, `F`, `A`, `P` e `Ctrl+Z`.
+- **Estante** na primeira visita de cada perfil, para escolher o livro.
 - **Cópia de segurança**: exportar/importar um ficheiro `.json` para mudar de aparelho.
 - Funciona **sem rede** e pode ser **instalada no ecrã inicial** (PWA).
 
@@ -46,7 +48,7 @@ Opcionais: `pocoes: true` (escolha de poção com duas doses; `doses: 1` para um
 
 Depois de alterar ficheiros, muda a versão `V` no `sw.js` para os telemóveis receberem a actualização.
 
-Um endereço com `?livro=1` abre a ficha já nesse número da colecção, enquanto o aparelho não tiver outra escolha guardada.
+Um endereço com `?livro=1` abre a ficha já nesse número da colecção, sem passar pela estante, enquanto o aparelho não tiver outra escolha guardada.
 
 ## Publicar
 
