@@ -1,0 +1,37 @@
+Ficha de Aventura
+Copyright (c) 2026 João Azevedo. Todos os direitos reservados.
+
+O código, o desenho e as ilustrações deste projecto não podem ser copiados,
+modificados, distribuídos nem usados noutros produtos, no todo ou em parte, sem
+autorização prévia e por escrito do autor. A publicação neste repositório não
+concede qualquer licença, além do que os Termos de Serviço do GitHub permitem
+(ver e fazer "fork" dentro do GitHub).
+
+Copyright (c) 2026 João Azevedo. All rights reserved. No license is granted.
+
+Os títulos dos livros e a marca Fighting Fantasy pertencem aos respectivos
+donos. Este é um projecto de fã, sem ligação oficial à colecção.
+
+--------------------------------------------------------------------------------
+Excepção: lib/qrcode.js não é do autor e mantém a sua própria licença (MIT).
+
+QR Code Generator for JavaScript
+Copyright (c) 2009 Kazuhiko Arase
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -59,3 +59,9 @@ Um endereço com `?livro=1` abre a ficha já nesse número da colecção, sem pa
 ## Publicar
 
 Settings → Pages → *Deploy from a branch* → `main` / `(root)`.
+
+## Direitos
+
+© 2026 João Azevedo. Todos os direitos reservados. O código está à vista, mas não é de uso livre: ver `LICENSE`.
+
+Projecto de fã, sem ligação oficial à colecção. Os títulos dos livros e a marca Fighting Fantasy pertencem aos respectivos donos.
