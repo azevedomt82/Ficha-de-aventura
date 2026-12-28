@@ -28,7 +28,13 @@ Não inclui texto, mapas nem ilustrações dos livros. Só tens as ferramentas; 
 - **Cópia de segurança**: exportar/importar um ficheiro `.json` para mudar de aparelho, com todos os livros do perfil ou só o actual.
 - Funciona **sem rede** e pode ser **instalada no ecrã inicial** (PWA).
 
-Os dados ficam só no browser do aparelho (localStorage).
+Os dados ficam só no browser do aparelho (localStorage), a não ser que o jogador ligue a nuvem.
+
+## Nuvem (opcional)
+
+Cada perfil pode sincronizar entre aparelhos, por **conta Google** ou no **modo aventureiro**, só com um código de 20 caracteres (ou QR), sem email nem nome. Usa Firebase Authentication e Firestore; as regras de acesso estão em `firestore.rules` e têm de estar publicadas na consola. Se o mesmo livro avançar em dois aparelhos, a ficha pergunta qual fica. "Apagar da nuvem" remove as partidas e deixa apenas um marcador vazio, para os outros aparelhos se desligarem.
+
+O QR usa [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), de Kazuhiko Arase (MIT).
 
 ## Acrescentar um livro
 

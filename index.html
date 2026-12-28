@@ -110,7 +110,7 @@ input,textarea,select{font-size:16px;background:var(--card);border:1px solid var
 <div class="lado"><header class="top"><div id="fx" aria-hidden="true"></div><div class="wrap">
   <h1 id="titulo">Ficha de Aventura</h1>
   <div class="sub"><label for="livro">Livro</label><select id="livro"></select><span id="nomeTop"></span></div>
-  <div class="sub quem"><button data-act="perfis" id="btnPerfil"></button><button data-act="ajuda">❔ Ajuda</button></div>
+  <div class="sub quem"><button data-act="perfis" id="btnPerfil"></button><button data-act="ajuda">❔ Ajuda</button><button data-act="nvAbre" id="btnNv">☁ Nuvem</button></div>
   <div class="tray" id="tray" aria-live="polite"></div>
   <div class="res" id="res">Toca num botão para lançar.</div>
   <div class="btns" id="btns">
@@ -178,7 +178,7 @@ h3{font-family:"Alegreya SC";font-size:19px;margin:18px 0 8px}
   <p class="note" id="capNote"></p>
   <div class="line"><button data-act="novaAsk">Nova personagem…</button></div>
   <h3>Cópia de segurança</h3>
-  <p class="note">Tudo fica guardado neste aparelho. Para passar para outro, exporta aqui e importa lá. <b>Exportar tudo</b> leva todos os livros deste perfil: personagens, mapas, momentos, cemitério e notas.</p>
+  <p class="note">Tudo fica guardado neste aparelho. Para passar para outro, exporta aqui e importa lá. <b>Exportar tudo</b> leva todos os livros deste perfil: personagens, mapas, momentos, cemitério e notas. Para os aparelhos se actualizarem sozinhos, usa <b>☁ Nuvem</b>, lá em cima.</p>
   <div class="line"><button class="pri" data-act="exportar" data-t="1">Exportar tudo</button><button data-act="exportar">Só este livro</button><button data-act="importar">Importar…</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
   <div id="impMsg" class="note"></div>
 </section>
@@ -346,6 +346,7 @@ dialog h2{margin-top:0}dialog p{margin:0 0 10px}dialog ul,dialog ol{margin:0 0 1
 #faixa,.teclas{display:none}
 .tabs .wrap,.chips{scrollbar-width:none}.tabs .wrap::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
 #dLivro{width:min(94vw,940px)}
+.cod{font:700 20px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;text-align:center;padding:10px 6px;border:1px dashed var(--red);border-radius:12px;user-select:all;overflow-wrap:anywhere}#nvQr{display:grid;place-items:center;margin:12px 0;min-height:8px}#nvQr svg{width:min(64vw,220px);height:auto;border-radius:12px}#nvIn{text-transform:uppercase}#nvIn::placeholder{text-transform:none}
 .estante{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;margin-top:14px}
 .lv{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:148px;padding:14px 12px 14px 22px;border:0;border-radius:6px 12px 12px 6px;text-align:left;color:var(--bone);background:linear-gradient(90deg,#0007 0 9px,#fff2 9px 11px,#0000 11px),var(--par),linear-gradient(160deg,var(--wine) 45%,var(--t1));box-shadow:0 6px 16px #0006;transition:transform .18s}
 .lv .n{font:700 15px/28px "Alegreya SC",Georgia,serif;min-width:28px;text-align:center;border-radius:14px;background:var(--titc);color:#17101c}
@@ -367,7 +368,7 @@ body{display:grid;grid-template-columns:clamp(370px,30vw,470px) minmax(0,1fr);gr
 main.wrap{padding-top:22px;padding-bottom:60px}.estante{grid-template-columns:repeat(4,1fr);gap:16px}.lv{min-height:190px;padding-left:26px}.lv .t{font-size:24px}.stats{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}#p-ficha .field{max-width:560px}
 #lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
 #caCena{max-width:760px}.campas{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-dialog{width:min(94vw,580px)}}
+dialog{width:min(94vw,580px)}#dLivro{width:min(94vw,940px)}}
 @media(min-width:1240px){#p-combate:not([hidden]){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}}
 @media(min-width:1000px) and (max-height:860px){.lado .tray{min-height:104px;padding:10px}.lado .die{width:70px;height:70px;padding:10px}.lado .res{margin:8px 0 6px}}
 </style>
@@ -411,7 +412,8 @@ dialog{width:min(94vw,580px)}}
   <div class="rap"><button data-act="feQ" data-m="0">Nada</button><button data-act="feQ" data-m="1">+1</button><button data-act="feQ" data-m="2">+2</button><button data-act="feQ" data-m="3">+3</button><button data-act="feQ" data-m="4">+4</button><button data-act="feQ" data-m="5">+5</button></div>
   <button class="pri" id="feVai" data-act="feVai" style="width:100%"></button><div class="line"><button data-act="feX">Cancelar</button></div></dialog>
 <dialog id="dCria" aria-labelledby="crT"><div id="crIn"></div></dialog>
-<dialog id="dLivro" aria-labelledby="lvT"><h2 id="lvT">Que livro vais jogar?</h2><p class="note">Escolhe o que tens à tua frente. Podes trocar quando quiseres, e cada livro guarda a sua partida.</p><div class="estante" id="lvLista"></div></dialog>
+<dialog id="dNuvem" aria-labelledby="nvH"><div id="nvIn0"></div></dialog>
+<dialog id="dLivro" aria-labelledby="lvT"><h2 id="lvT">Que livro vais jogar?</h2><p class="note">Escolhe o que tens à tua frente. Podes trocar quando quiseres, e cada livro guarda a sua partida.</p><div class="estante" id="lvLista"></div><div class="line"><button data-act="nvAbre">☁ Já tenho uma aventura guardada</button></div></dialog>
 <dialog id="dAjuda" aria-labelledby="ajT"><div id="ajTxt"></div><div class="passos" id="ajP" aria-hidden="true"></div>
   <div class="nav"><button data-act="ajAnt" id="ajAnt">Anterior</button><button data-act="ajFim" id="ajFim">Saltar</button><button class="pri" data-act="ajSeg" id="ajSeg">Seguinte</button></div>
 </dialog>
@@ -490,7 +492,7 @@ function carrega(){S=get(kS(),null);if(!S||!S.hab){S=novo();S.nv=1;intro()}for(c
   if(!M.c){M.c=[];for(const q in M.n)if(M.n[q].m==='morte'){const eu=morto()&&+q===S.par;if(eu)S.cid=-q;M.c.push(eu?campa(-q):{id:-q,n:'Herói desconhecido',p:+q,c:'Causa perdida no tempo'})}}
   SUG=get(kG(),{});H.length=0;sel=null;parAll=false;
   for(const[k]of LISTS)(S[k]||[]).forEach(x=>{if(!(SUG[k]||[]).includes(x.n))lembra(k,x.n)})}
-const save=()=>{if(porEsc)return;put(kS(),S);put(kM(),M);put(chave('fa-livro'),BK)};
+const save=()=>{if(porEsc)return;put(kS(),S);put(kM(),M);put(chave('fa-livro'),BK);nvMuda()};
 const lembra=(k,v)=>{SUG[k]=[v,...(SUG[k]||[]).filter(x=>x.toLowerCase()!==v.toLowerCase())].slice(0,200);put(kG(),SUG)};
 const setSt=(k,v)=>{S[k][1]=Math.max(0,CAP[k]?Math.min(v,S[k][0]):v)};
 // mapa
@@ -717,7 +719,7 @@ document.addEventListener('click',e=>{
   else if(a==='pfFechar')$('#dPerfis').close();
   else if(a==='pfUsar'){mudaPerfil(b.dataset.id);$('#dPerfis').close();arranca()}
   else if(a==='pfNomeAsk'){const x=PF.find(q=>q.id===b.dataset.id);$('#pfBox').innerHTML=`<form class="pform" id="pfMuda" data-id="${esc(x.id)}"><input maxlength="24" value="${esc(x.n)}" aria-label="Novo nome" autocomplete="off"><button class="pri">Guardar</button></form>`;$('#pfMuda input').focus()}
-  else if(a==='pfDelAsk'){const x=PF.find(q=>q.id===b.dataset.id);$('#pfBox').innerHTML=`<div class="confirm"><p>Apagar o perfil <b>${esc(x.n)}</b> com todas as partidas, mapas e notas? Isto não se pode desfazer.</p><div class="line" style="margin:0"><button class="pri" data-act="pfDel" data-id="${esc(x.id)}">Sim, apagar</button><button data-act="pfNao">Cancelar</button></div></div>`}
+  else if(a==='pfDelAsk'){const x=PF.find(q=>q.id===b.dataset.id);$('#pfBox').innerHTML=`<div class="confirm"><p>Apagar o perfil <b>${esc(x.n)}</b> com todas as partidas, mapas e notas? Isto não se pode desfazer.${nvLig(x.id)?' <b>A cópia na nuvem continua lá.</b> Para a apagar também, entra primeiro neste perfil e usa ☁.':''}</p><div class="line" style="margin:0"><button class="pri" data-act="pfDel" data-id="${esc(x.id)}">Sim, apagar</button><button data-act="pfNao">Cancelar</button></div></div>`}
   else if(a==='pfNao')$('#pfBox').innerHTML='';
   else if(a==='pfDel')apagaPerfil(b.dataset.id);
   else if(a==='lvUsar'){porEsc=false;BK=b.dataset.livro;abre();$('#dLivro').close();arranca()}
@@ -987,11 +989,11 @@ $('#dLivro').addEventListener('cancel',e=>e.preventDefault());$('#dLivro').addEv
 function arranca(){if(porEsc)abreLivro();else if(!get(chave('fa-ajuda'),0))abreAjuda();else talvezCria()}
 // perfis
 function abre(){carrega();nd(S.par).v=1;save();render()}
-function mudaPerfil(id){save();PID=id;savePF();lerLivro();abre();tab(get(chave('fa-tab'),'ficha'));bandeja();draw([6,6],[]);res.textContent='Toca num botão para lançar.'}
+function mudaPerfil(id){save();if(nvT)nvSinc();PID=id;savePF();lerLivro();abre();nvBotao();tab(get(chave('fa-tab'),'ficha'));bandeja();draw([6,6],[]);res.textContent='Toca num botão para lançar.'}
 function abrePerfis(){$('#pfBox').innerHTML='';$('#pfLista').innerHTML=PF.map(p=>`<div class="p"><button data-act="pfUsar" data-id="${esc(p.id)}" aria-current="${p.id===PID}">${esc(p.n)}</button><button data-act="pfNomeAsk" data-id="${esc(p.id)}" aria-label="Mudar o nome de ${esc(p.n)}">✎</button>${PF.length>1?`<button data-act="pfDelAsk" data-id="${esc(p.id)}" aria-label="Apagar ${esc(p.n)}">×</button>`:''}</div>`).join('');
   if(!$('#dPerfis').open)$('#dPerfis').showModal()}
 function apagaPerfil(id){if(PF.length<2)return;PF=PF.filter(p=>p.id!==id);if(PID===id)mudaPerfil(PF[0].id);
-  const ks=['fa-livro','fa-tab','fa-ajuda','fa-momentos','fa-fim','fa-efeitos'];for(const b in BOOKS)ks.push('fa-ficha-'+b,'fa-mapa-'+b,'fa-sug-'+b);
+  const ks=['fa-livro','fa-tab','fa-ajuda','fa-momentos','fa-fim','fa-efeitos','fa-nuvem','fa-sinc'];for(const b in BOOKS)ks.push('fa-ficha-'+b,'fa-mapa-'+b,'fa-sug-'+b);
   for(const k of ks)try{localStorage.removeItem(chave(k,id))}catch(e){}savePF();abrePerfis()}
 // ajuda: explica só a ferramenta e as regras gerais, sem texto dos livros
 let ajI=0;
@@ -1001,13 +1003,122 @@ const AJ=[
  ['Andar pelo livro',()=>`<p>O livro não se lê de seguida! No fim de cada parte, ele manda-te para um número.</p><ol><li>Escreve esse número ao lado do <b>§</b> e carrega em <b>Ir</b>.</li><li>Procura esse número no livro e continua a ler.</li></ol><p>Se houver vários caminhos, podes escrever todos em <b>Saídas deste §</b>. O <b>Mapa</b> lembra-te dos que ainda não experimentaste.</p>`],
  ['Testar a Sorte',()=>`<p>Quando o livro pedir para testares a Sorte, carrega em <b>Testar a Sorte</b>.</p><p>Saem 2 dados. Se o total for <b>igual ou menor</b> do que a tua Sorte, tiveste sorte! A ficha faz a conta por ti.</p><p>Cada teste gasta 1 ponto de Sorte.</p>${BOOKS[BK].at.fe?'<p><b>Testar a Fé</b> é parecido, mas com 1 dado e sem gastar pontos. Antes de lançar, a ficha pergunta se o livro manda somar alguma coisa. Depois diz se o total é inferior, igual ou superior à tua Fé, e o parágrafo diz-te para onde ir.</p>':''}`],
  ['Como se luta',()=>`<ol><li>Abre <b>Combate</b> e escreve o nome, a Perícia e a Força da criatura. Os números estão no livro.</li><li>Carrega em <b>${T('ronda')}</b>. Cada um lança 2 dados e soma a sua Perícia.</li><li>Quem tiver mais fere o outro, que perde 2 de Força. Se empatarem, ninguém se magoa.</li><li>Repete até um dos dois chegar a 0.</li></ol><p><b>Usar a Sorte</b> depois de um golpe pode ajudar, mas também pode correr mal!</p>${BOOKS[BK].semFuga?'<p>Só podes fugir quando o livro deixar. Segue o que o parágrafo mandar.</p>':'<p>Só podes <b>Fugir</b> quando o livro deixar.</p>'}`],
- ['Mochila e mapa',()=>`<ul><li>Na <b>Mochila</b> guardas o que encontras.${BOOKS[BK].semProv?' Se o livro te der comida ou descanso, soma a Força no separador <b>Personagem</b>.':' Se estiveres fraco, carrega em <b>Comer</b> para ganhar Força, mas nunca durante uma luta.'}</li>${BOOKS[BK].pocoes?`<li>Escolhe também a tua <b>poção mágica</b>. Só dá para beber ${DOSES()===1?'uma vez':'duas vezes'}, por isso guarda-a para quando precisares.</li>`:''}<li>No <b>Mapa</b> vês por onde já passaste.</li><li>Num sítio especial, toca em <b>✦ Criar momento</b>. Quando lá voltares, aparece um pop-up com o que escreveste.</li><li>No <b>Cemitério</b> ficam as campas dos teus heróis caídos.</li><li>Nas <b>Notas</b> escreves pistas e números importantes.</li></ul><p>Se o livro disser uma coisa diferente, <b>o livro é que manda</b>.</p><p>Podes voltar a ver isto em <b>❔ Ajuda</b>. Boa aventura!</p>`]];
+ ['Mochila e mapa',()=>`<ul><li>Na <b>Mochila</b> guardas o que encontras.${BOOKS[BK].semProv?' Se o livro te der comida ou descanso, soma a Força no separador <b>Personagem</b>.':' Se estiveres fraco, carrega em <b>Comer</b> para ganhar Força, mas nunca durante uma luta.'}</li>${BOOKS[BK].pocoes?`<li>Escolhe também a tua <b>poção mágica</b>. Só dá para beber ${DOSES()===1?'uma vez':'duas vezes'}, por isso guarda-a para quando precisares.</li>`:''}<li>No <b>Mapa</b> vês por onde já passaste.</li><li>Num sítio especial, toca em <b>✦ Criar momento</b>. Quando lá voltares, aparece um pop-up com o que escreveste.</li><li>No <b>Cemitério</b> ficam as campas dos teus heróis caídos.</li><li>Nas <b>Notas</b> escreves pistas e números importantes.</li><li>Com <b>☁ Nuvem</b> continuas a aventura noutro aparelho.</li></ul><p>Se o livro disser uma coisa diferente, <b>o livro é que manda</b>.</p><p>Podes voltar a ver isto em <b>❔ Ajuda</b>. Boa aventura!</p>`]];
 function renderAjuda(){const u=ajI===AJ.length-1;$('#ajTxt').innerHTML=`<h2 id="ajT">${AJ[ajI][0]}</h2>${AJ[ajI][1]()}`;$('#ajP').innerHTML=AJ.map((_,i)=>`<i class="${i===ajI?'on':''}"></i>`).join('');
   $('#ajAnt').style.visibility=ajI?'':'hidden';$('#ajFim').style.visibility=u?'hidden':'';$('#ajSeg').textContent=u?'Começar!':'Seguinte';$('#dAjuda').scrollTop=0}
 function abreAjuda(){ajI=0;renderAjuda();put(chave('fa-ajuda'),1);if(!$('#dAjuda').open)$('#dAjuda').showModal();$('#ajSeg').focus()}
 
-savePF();abre();shakeBtn();tab(get(chave('fa-tab'),'ficha'));
-if(PF.length>1)abrePerfis();else arranca();
+// ---------- nuvem: sincronizar entre aparelhos, por perfil (conta Google ou código) ----------
+// A configuração é pública; quem protege os dados são as regras em firestore.rules.
+const FB={apiKey:'AIzaSyDrcOXShh5RihqJ7y6hMJVikXfl9KLal-c',authDomain:'ficha-de-aventura.firebaseapp.com',projectId:'ficha-de-aventura',appId:'1:326434911515:web:ca8fd616bf7ee70dbb4fbe'};
+const NV_URL=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/`,NV_SDK='https://www.gstatic.com/firebasejs/12.19.0/';
+const NV_AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',nvLig=(id=PID)=>get(chave('fa-nuvem',id),null);
+let nvT=null,nvOc=false,nvDe=null,nvEst={},nvConf=[],nvConv=null,nvMsg='',nvVolta=0,nvSdkP=null;
+const nvTira=(k,id)=>{try{localStorage.removeItem(chave(k,id))}catch(e){}};
+const nvHash=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
+// nada do que vem da nuvem pode trazer marcas de HTML
+const nvPlica=t=>t.replace(/(^|[\s(])"/g,'$1“').replace(/[<>"']/g,c=>({'<':'‹','>':'›','"':'”',"'":'’'}[c]));
+const nvLimpa=o=>typeof o==='string'?nvPlica(o):Array.isArray(o)?o.map(nvLimpa):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[nvPlica(k),nvLimpa(v)])):o;
+const nvCod=c=>c.match(/.{5}/g).join('-');
+const nvLocal=(id,pid)=>{const f=get(chave('fa-ficha-'+id,pid),null);if(!f||!f.hab||f.nv||(pid===PID&&id===BK&&$('#dCria').open&&CR&&CR.novo))return null;return JSON.stringify({ficha:f,mapa:get(chave('fa-mapa-'+id,pid),{n:{},e:[]}),sugestoes:get(chave('fa-sug-'+id,pid),{})})};
+const nvSdk=()=>nvSdkP||(nvSdkP=Promise.all([import(NV_SDK+'firebase-app.js'),import(NV_SDK+'firebase-auth.js')]).catch(e=>{nvSdkP=null;throw{cod:'rede'}}));
+// cada perfil tem a sua sessão Google
+async function nvAuth(pid){const[A,U]=await nvSdk(),n='perfil-'+(pid||'0'),au=U.getAuth(A.getApps().find(x=>x.name===n)||A.initializeApp(FB,n));await au.authStateReady();return[U,au]}
+const nvBase=l=>l.t==='g'?'contas/'+l.uid:'codigos/'+l.cod;
+async function nvPede(l,pid,met,cam,corpo,mais=''){const h={'Content-Type':'application/json'};
+  if(l.t==='g'){const[,au]=await nvAuth(pid),u=au.currentUser;if(!u||u.uid!==l.uid)throw{cod:'sessao'};try{h.Authorization='Bearer '+await u.getIdToken()}catch(e){throw{cod:/network/.test(e.code)?'rede':'sessao'}}}
+  let r;try{r=await fetch(NV_URL+cam+'?key='+FB.apiKey+mais,{method:met,headers:h,body:corpo?JSON.stringify(corpo):undefined})}catch(e){throw{cod:'rede'}}
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=(Array.isArray(j)?j[0]:j).error||{};throw{cod:r.status,st:e.status||''}}return j}
+async function nvLe(l,pid){const j=await nvPede(l,pid,'POST',nvBase(l)+':runQuery',{structuredQuery:{from:[{collectionId:'livros'}]}}),R={};
+  for(const{document:d}of j)if(d)R[d.name.split('/').pop()]={up:d.updateTime,em:+(d.fields.em.integerValue||d.fields.em.doubleValue||0),ap:nvPlica(d.fields.aparelho.stringValue||''),dados:d.fields.dados.stringValue||''};return R}
+const nvPoe=(l,pid,id,dados,up)=>nvPede(l,pid,'PATCH',nvBase(l)+'/livros/'+id,{fields:{dados:{stringValue:dados},em:{integerValue:String(Date.now())},aparelho:{stringValue:PC?'Computador':'Telemóvel'}}},up?'&currentDocument.updateTime='+encodeURIComponent(up):up===null?'&currentDocument.exists=false':'');
+const nvMarca=(pid,id,up,L)=>{const k=chave('fa-sinc',pid),s=get(k,{});s[id]={up,h:nvHash(L)};put(k,s)};
+async function nvSobe(l,pid,id,L,up){const t=JSON.stringify(nvLimpa(JSON.parse(L)));if(new Blob([t]).size>890000)throw{cod:'grande'};
+  try{nvMarca(pid,id,(await nvPoe(l,pid,id,t,up)).updateTime,L)}catch(e){if([400,404,409,412].includes(e.cod)&&/PRECONDITION|EXISTS|NOT_FOUND|ABORTED/.test(e.st))nvDe=pid;else throw e}}
+// true se ficou aplicado; false se o ecrã está ocupado e tem de esperar
+function nvBaixa(pid,id,r,L){if(nvLocal(id,pid)!==L)return false;let o;try{o=nvLimpa(JSON.parse(r.dados));if(!o.ficha||!o.ficha.hab)throw 0}catch(e){return true}
+  const aqui=pid===PID&&id===BK&&!porEsc,D=[...document.querySelectorAll('dialog[open]')].map(d=>d.id),nova=$('#dCria').open&&CR&&CR.novo;
+  if(aqui&&(busy||D.some(d=>d!=='dNuvem'&&d!=='dAjuda'&&!(d==='dCria'&&nova))))return false;
+  put(chave('fa-ficha-'+id,pid),o.ficha);put(chave('fa-mapa-'+id,pid),o.mapa||{n:{},e:[]});put(chave('fa-sug-'+id,pid),o.sugestoes||{});nvMarca(pid,id,r.up,JSON.stringify({ficha:o.ficha,mapa:o.mapa||{n:{},e:[]},sugestoes:o.sugestoes||{}}));
+  if(aqui){carrega();render();if(nova)$('#dCria').close()}return true}
+function nvMuda(){if(!nvLig())return;clearTimeout(nvT);nvT=setTimeout(()=>nvSinc(),4000)}
+function nvEstado(pid,t,x=''){nvEst[pid]={t,x};if(pid===PID)nvBotao();if($('#dNuvem').open&&$('#nvEstado'))$('#nvEstado').innerHTML=nvFrase()}
+async function nvSinc(pid=PID){clearTimeout(nvT);nvT=null;const l=nvLig(pid);if(!l)return;if(nvOc){nvDe=pid;return}
+  nvOc=true;nvDe=null;let falta=false;nvEstado(pid,'vai');
+  try{const R=await nvLe(l,pid),vale=()=>{const x=nvLig(pid);return x&&nvBase(x)===nvBase(l)&&PF.some(p=>p.id===pid)};if(!vale())return;
+    const tu=R.apagado;if(tu&&l.ok&&tu.up!==l.tumba){nvTira('fa-nuvem',pid);nvTira('fa-sinc',pid);delete nvEst[pid];nvBotao();toast('As cópias na nuvem foram apagadas noutro aparelho. Aqui ficou tudo guardado.');if($('#dNuvem').open)nvMostra();return}
+    const estreia=!l.ok;if(estreia){l.ok=1;l.tumba=tu?tu.up:'';put(chave('fa-nuvem',pid),l)}
+    const C=[];
+    for(const id in BOOKS){const L=nvLocal(id,pid),r=R[id],m=get(chave('fa-sinc',pid),{})[id]||{};if(!L&&!r)continue;
+      if(!r)await nvSobe(l,pid,id,L,null);
+      else if(!L)falta=!nvBaixa(pid,id,r,L)||falta;
+      else{const h=nvHash(L);if(h===nvHash(r.dados))nvMarca(pid,id,r.up,L);
+        else if(r.up===m.up){if(h!==m.h)await nvSobe(l,pid,id,L,r.up)}
+        else if(h===m.h)falta=!nvBaixa(pid,id,r,L)||falta;
+        else C.push({id,r,pid})}
+      if(!vale())return}
+    nvConf=C;
+    if(pid===PID&&(porEsc||estreia&&!nvLocal(BK,pid))){const N=Object.keys(R).filter(k=>BOOKS[k]).sort((a,b)=>R[b].em-R[a].em);if(N.length){porEsc=false;BK=N[0];put(chave('fa-ajuda'),1);abre();$('#dLivro').close();if($('#dCria').open)$('#dCria').close()}}
+    nvEstado(pid,C.length?'conf':'ok',Date.now());
+    if(C.length&&pid===PID&&(!document.querySelector('dialog[open]')||$('#dNuvem').open))nvAbre();
+  }catch(e){nvEstado(pid,'erro',e&&e.cod||'?');if(!(e&&e.cod))console.error(e)}
+  finally{nvOc=false;if(nvDe!==null&&nvVolta<4){const q=nvDe;nvVolta++;setTimeout(()=>nvSinc(q),400)}else{nvVolta=0;if(falta)nvT=setTimeout(()=>nvSinc(),3000)}}}
+const NV_ERR={rede:'Sem ligação. Está tudo guardado aqui e segue para a nuvem quando houver rede.',sessao:'A sessão Google terminou. Volta a entrar.',grande:'Esta partida é grande demais para a nuvem. Encurta as notas ou exporta para ficheiro.',403:'A nuvem recusou o acesso.',429:'A nuvem está cheia por hoje. Tenta amanhã; aqui fica tudo guardado.'};
+const nvErro=c=>NV_ERR[c]||'A nuvem não respondeu bem. Está tudo guardado aqui.';
+const nvFrase=()=>{const e=nvEst[PID]||{};return e.t==='vai'?'A sincronizar…':e.t==='erro'?'⚠ '+nvErro(e.x):e.t==='conf'?'⚠ Falta escolher uma partida.':e.t==='ok'?'✓ Sincronizado às '+new Date(e.x).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):'Ainda não sincronizou.'};
+function nvBotao(){const b=$('#btnNv'),l=nvLig(),e=(nvEst[PID]||{}).t;b.innerHTML='☁'+(l?(e==='erro'||e==='conf'?' ⚠':e==='vai'?' …':' ✓'):' Nuvem');b.setAttribute('aria-label',l?'Nuvem: '+nvFrase():'Guardar na nuvem')}
+const nvResumo=t=>{try{const o=JSON.parse(t),f=o.ficha;return`<b>${esc(f.nome||'Sem nome')}</b><br>§ ${+f.par||1} · andou ${+f.and||0} · Força ${+f.ene[1]||0}`}catch(e){return'?'}};
+function nvAbre(){nvMsg='';nvMostra();if(!$('#dNuvem').open)$('#dNuvem').showModal();$('#dNuvem').scrollTop=0;if(!nvLig()&&!nvConv)nvSdk().catch(()=>{})}
+function nvMostra(){const l=nvLig(),msg=nvMsg?`<p class="confirm" style="margin-top:0">${esc(nvMsg)}</p>`:'',fecha='<div class="line"><button data-act="nvFecha">Fechar</button></div>';let h;
+  const c=nvConf.find(x=>x.pid===PID);
+  if(nvConv)h=`<h2 id="nvH">Juntar este aparelho?</h2>${msg}<p>Este código liga a ficha a uma aventura guardada na nuvem. Aceita só se o código for teu ou de quem conheces.</p><p class="cod">${nvCod(nvConv)}</p>
+    ${Object.keys(livrosGuardados()).length?`<p>No perfil <b>${esc(perfil().n)}</b> já há partidas. O melhor é criar um perfil à parte.</p><div class="modos"><button class="pri" data-act="nvJunta" data-n="1"><b>Criar um perfil novo</b><br>As duas aventuras ficam separadas.</button><button data-act="nvJunta"><b>Juntar a ${esc(perfil().n)}</b><br>Se o mesmo livro existir nos dois lados, escolhes qual fica.</button></div>`:'<div class="modos"><button class="pri" data-act="nvJunta"><b>Sim, juntar</b></button></div>'}<div class="line"><button data-act="nvRecusa">Agora não</button></div>`;
+  else if(l&&c){const L=nvLocal(c.id,PID);h=`<h2 id="nvH">Qual das partidas fica?</h2>${msg}<p><b>${esc(BOOKS[c.id].t)}</b> avançou em dois aparelhos sem se falarem. Escolhe uma; a outra perde-se.</p><div class="modos"><button data-act="nvFica" data-l="aqui"><b>A deste aparelho</b><br>${nvResumo(L)}</button><button data-act="nvFica" data-l="nuvem"><b>A da nuvem</b><br>${nvResumo(c.r.dados)}<br><small>${c.r.ap}, ${new Date(c.r.em).toLocaleString('pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></button></div><div class="line"><button data-act="nvFecha">Decidir depois</button></div>`}
+  else if(l)h=`<h2 id="nvH">☁ Na nuvem</h2>${msg}<p>${l.t==='g'?`Conta Google: <b>${esc(l.email||'')}</b>`:'Modo aventureiro, só com código.'}</p><p id="nvEstado">${nvFrase()}</p>
+    ${l.t==='c'?`<p class="cod">${nvCod(l.cod)}</p><div id="nvQr"></div><p class="note">Noutro aparelho, aponta a câmara ao QR ou escreve o código em <b>☁ Nuvem</b>. <b>Guarda-o bem:</b> quem o tiver entra, e sem ele não há como recuperar.</p><div class="line"><button data-act="nvCopia">Copiar o código</button></div>`:'<p class="note">Noutro aparelho, abre a ficha e entra com a mesma conta.</p>'}
+    <div class="line"><button class="pri" data-act="${(nvEst[PID]||{}).x==='sessao'?'nvGoogle">Entrar outra vez':'nvAgora">Sincronizar agora'}</button><button data-act="nvSaiAsk">Desligar</button><button data-act="nvApagaAsk">Apagar da nuvem…</button></div><div id="nvBox"></div>${fecha}`;
+  else h=`<h2 id="nvH">☁ Jogar em vários aparelhos</h2>${msg}<p>Começa no telemóvel e continua no computador. A ficha trata de os manter iguais.</p>
+    <div class="modos"><button data-act="nvGoogle"><b>Entrar com Google</b><br>Para adultos. Guarda o teu email para te reconhecer.</button><button data-act="nvNovo"><b>⚔ Modo aventureiro</b><br>Para os mais novos: sem email, sem palavra-passe. Recebes um código secreto.</button></div>
+    <form id="nvForm" class="pform"><input id="nvIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Já tenho um código" aria-label="Código"><button>Juntar</button></form>
+    <p class="note" style="margin-top:12px">Vão para a nuvem (Firebase, da Google) as personagens, os mapas, os momentos e as notas deste perfil. Usa nomes inventados e <b>não escrevas dados pessoais nas notas</b>. Podes apagar tudo quando quiseres. Sem isto, fica tudo só neste aparelho.</p>${fecha}`;
+  $('#nvIn0').innerHTML=h;if(l&&l.t==='c'&&$('#nvQr'))nvQr(l.cod)}
+async function nvQr(cod){try{if(!window.qrcode)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/qrcode.js';s.onload=ok;s.onerror=ko;document.head.append(s)});
+  const q=window.qrcode(0,'M');q.addData(location.origin+location.pathname+'#c='+cod);q.make();if($('#nvQr'))$('#nvQr').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true})}catch(e){}}
+function nvLiga(l){put(chave('fa-nuvem'),l);nvTira('fa-sinc',PID);nvConf=[];nvConv=null;nvMsg='';nvEst[PID]={t:'vai'};nvBotao();nvMostra();return nvSinc()}
+async function nvEntra(cod,novo){const l={t:'c',cod};try{const R=await nvLe(l,PID);if(!Object.keys(R).some(k=>BOOKS[k])){nvMsg=R.apagado?'Essa aventura foi apagada da nuvem.':'Não encontrei nada com esse código. Confirma as letras.';nvConv=null;nvMostra();return}}catch(e){nvMsg=nvErro(e.cod);nvMostra();return}
+  if(novo){let n='Aventureiro',i=2;while(PF.some(p=>p.n===n))n='Aventureiro '+i++;const id=Date.now().toString(36);PF.push({id,n});mudaPerfil(id)}await nvLiga(l)}
+document.addEventListener('submit',e=>{if(e.target.id!=='nvForm')return;e.preventDefault();const c=$('#nvIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-HJ-NP-Z2-9]{20}$/.test(c)){nvMsg='O código tem 20 letras e números, sem I, O, 0 nem 1.';const v=$('#nvIn').value;nvMostra();$('#nvIn').value=v;return}nvConv=c;nvMsg='';nvMostra()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^=nv]');if(!b)return;const a=b.dataset.act,l=nvLig();
+  if(a==='nvAbre')nvAbre();
+  else if(a==='nvFecha')$('#dNuvem').close();
+  else if(a==='nvRecusa'){nvConv=null;$('#dNuvem').close()}
+  else if(a==='nvJunta'){b.disabled=true;nvEntra(nvConv,!!b.dataset.n)}
+  else if(a==='nvNovo')nvLiga({t:'c',cod:[...crypto.getRandomValues(new Uint8Array(20))].map(x=>NV_AL[x%32]).join('')});
+  else if(a==='nvGoogle'){b.disabled=true;const pid=PID;try{const[U,au]=await nvAuth(pid),p=new U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const u=(await U.signInWithPopup(au,p)).user;if(pid!==PID)return;
+      if(l&&l.t==='g'&&l.uid===u.uid){nvSinc();nvMostra()}else await nvLiga({t:'g',uid:u.uid,email:u.email||''})}
+    catch(x){const c=String(x&&(x.code||x.cod)||'');nvMsg=/closed|cancelled/.test(c)?'A entrada foi cancelada.':/blocked/.test(c)?'O navegador bloqueou a janela da Google. Autoriza os pop-ups e tenta outra vez.':/unauthorized-domain/.test(c)?'Falta autorizar este endereço no Firebase.':/network|rede/.test(c)?'Sem ligação à Google.':'Não consegui entrar com a Google. ('+(c||'erro')+')';nvMostra()}}
+  else if(a==='nvAgora')nvSinc();
+  else if(a==='nvCopia'){try{await navigator.clipboard.writeText(nvCod(l.cod));toast('Código copiado.')}catch(x){toast('Não consegui copiar. Aponta o código à mão.')}}
+  else if(a==='nvSaiAsk')$('#nvBox').innerHTML=`<div class="confirm"><p>As partidas ficam aqui e na nuvem, mas deixam de se actualizar.${l.t==='c'?' <b>Aponta o código primeiro:</b> sem ele não voltas a entrar.':''}</p><div class="line" style="margin:0"><button class="pri" data-act="nvSai">Desligar</button><button data-act="nvNao">Cancelar</button></div></div>`;
+  else if(a==='nvApagaAsk')$('#nvBox').innerHTML='<div class="confirm"><p>Apagar da nuvem todas as partidas deste perfil? <b>Neste aparelho não se perde nada.</b> Os outros deixam de sincronizar, mas também ficam com o que têm.</p><div class="line" style="margin:0"><button class="pri" data-act="nvApaga">Sim, apagar</button><button data-act="nvNao">Cancelar</button></div></div>';
+  else if(a==='nvNao')$('#nvBox').innerHTML='';
+  else if(a==='nvSai'||a==='nvApaga'){b.disabled=true;const pid=PID;try{
+      if(a==='nvApaga'){const R=await nvLe(l,pid);await nvPoe(l,pid,'apagado','',undefined);nvTira('fa-nuvem',pid);for(const k in R)if(k!=='apagado')await nvPede(l,pid,'DELETE',nvBase(l)+'/livros/'+k)}
+      if(l.t==='g')try{const[U,au]=await nvAuth(pid);if(a==='nvApaga'&&au.currentUser)await U.deleteUser(au.currentUser).catch(()=>U.signOut(au));else await U.signOut(au)}catch(x){}
+      nvTira('fa-nuvem',pid);nvTira('fa-sinc',pid);delete nvEst[pid];nvConf=[];nvMsg=a==='nvApaga'?'Apagado da nuvem. Aqui continua tudo.':'Desligado. Está tudo guardado neste aparelho.';nvBotao();nvMostra()}
+    catch(x){if(a==='nvApaga'&&!nvLig(pid)){put(chave('fa-nuvem',pid),l)}nvMsg='Não ficou tudo apagado. '+nvErro(x.cod);nvMostra()}}
+  else if(a==='nvFica'){const c=nvConf.find(x=>x.pid===PID);if(!c)return;b.disabled=true;const L=nvLocal(c.id,PID);
+    if(b.dataset.l==='aqui'){try{await nvSobe(l,PID,c.id,L,c.r.up)}catch(x){nvMsg=nvErro(x.cod);nvMostra();return}}else if(!nvBaixa(PID,c.id,c.r,L)){nvSinc();return}
+    nvConf=nvConf.filter(x=>x!==c);nvEstado(PID,nvConf.length?'conf':'ok',Date.now());nvMostra();if(nvDe!==null)nvSinc()}
+});
+$('#dNuvem').addEventListener('close',()=>{nvConv=null;nvMsg='';if(porEsc)abreLivro();else if(PF.length>1&&nvIni)abrePerfis();else arranca();nvIni=false});let nvIni=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden?nvT:nvLig())nvSinc()});addEventListener('online',()=>nvSinc());
+// convite por QR: o código vem depois do #, que nunca é enviado ao servidor da página
+{const m=/^#c=([A-HJ-NP-Z2-9]{20})$/.exec(location.hash);if(m){nvConv=m[1];nvIni=true;history.replaceState(null,'',location.pathname+location.search)}}
+
+savePF();abre();nvBotao();shakeBtn();tab(get(chave('fa-tab'),'ficha'));
+if(nvConv)nvAbre();else if(PF.length>1)abrePerfis();else arranca();
+nvSinc();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
